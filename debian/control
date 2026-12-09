@@ -1,0 +1,23 @@
+Source: mcprack-doc-cs
+Section: doc
+Priority: optional
+Maintainer: "Vítězslav Dvořák" <info@vitexsoftware.cz>
+Build-Depends: debhelper-compat (= 13), python3-sphinx, python3-shibuya-sphinx-theme, dh-apache2
+Standards-Version: 4.6.2
+Homepage: https://github.com/VitexSoftware/mcprack-doc-cs
+Vcs-Git: https://github.com/VitexSoftware/mcprack-doc-cs.git
+Vcs-Browser: https://github.com/VitexSoftware/mcprack-doc-cs
+
+Package: mcprack-doc-cs
+Multi-Arch: foreign
+Depends: ${misc:Depends}
+Recommends: apache2 | nginx
+Suggests: mcprack
+Architecture: all
+Description: HTML dokumentace mcprack (česky)
+ Sphinx dokumentace v češtině pro mcprack, MCP bránu, katalog serverů a portál
+ pro konfiguraci klientů, jeho klientské nástroje (mcprack-client a nástroje
+ mcprack-sync-*), kolekci Ansible a MCP servery s doprovodným balíčkem mcprack.
+ .
+ Konfigurace Apache2 se při instalaci aktivuje automaticky.
+ Ukázka konfigurace Nginx se instaluje do /usr/share/doc/mcprack-doc-cs/.
