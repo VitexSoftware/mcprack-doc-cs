@@ -1,38 +1,41 @@
-Záhrady tajného klíče
-=====================
+Rotace SECRET_KEY
+=================
 
-``SECRET_KEY`` zabezpečuje reléové cesty, odkazy na reset hesla a reléové cesty, klíčuje místní úlohový klíčový úlohový úlohový klíč a ověřuje zrcadlo auditu. mcprack nereaguje na zahájení s chybějícím, placeholderem (``change-me``, ``dev-...``), krátkým (méně než 32 znaků) nebo nízkou různorodostí klíčem.
-Záhrady klíče přesněji by odstranily všechny uživatele, zničily každou konfiguraci klienta a udělaly úlohový klíčový úlohový nečitelným. Udržte starý klíč jako *padák*:
-Vytvořte nový klíč:
-Upravte `/etc/mcprack/env`:
+``SECRET_KEY`` podepisuje relace, tokeny cest relé a odkazy pro obnovu hesla,
+slouží jako klíč místního úložiště tajemství a ověřuje auditní zrcadlo. mcprack
+odmítne nastartovat s chybějícím klíčem, se zástupným klíčem (``change-me``,
+``dev-...``), s krátkým klíčem (méně než 32 znaků) nebo s klíčem s malou
+rozmanitostí znaků.
 
-Rotating it naively would sign everybody out, break every client configuration and
-make the local secret store unreadable. Keep the old key as a *fallback*:
+Naivní výměna klíče by odhlásila všechny uživatele, zneplatnila každou konfiguraci
+klienta a znečitelnila místní úložiště tajemství. Starý klíč proto ponechte jako
+*záložní* (fallback):
 
-1. Všechno, co bylo s starým klíčem podepsáno nebo šifrované, je stále ověřované nebo odšifrované; nové materiály používají nový klíč. Odstraněte padák, když žádné materiály podepsané tímto klíčem zbyly: reléové cesty vypršejí po `SESSION_LIFETIME_SECONDS` (8 hodin), path tokens po `PROXY_TOKEN_MAX_AGE_SECONDS` a zrcadla zůstávají ověřitelná tak dlouho, až je padák zahrnut.
+1. Vygenerujte nový klíč:
 
    .. code-block:: bash
 
       python3 -c "import secrets; print(secrets.token_hex(32))"
 
-2.    Místně šifrované tajemství jsou znovu šifrovány jen tehdy, když je uloženo znovu. Udržte padák, dokud je znovu uloženo, nebo se přesunete do Vaultwarden.
+2. Upravte ``/etc/mcprack/env``:
 
    .. code-block:: bash
 
       SECRET_KEY=<new key>
       SECRET_KEY_FALLBACKS=<old key>
 
-   Several old keys are comma separated; each must be as strong as a ``SECRET_KEY``.
+   Starých klíčů můžete uvést více, oddělte je čárkou; každý musí být stejně silný
+   jako ``SECRET_KEY``.
 
 3. ``sudo systemctl restart mcprack``.
 
-Everything signed or encrypted with an old key still verifies or decrypts; new
-material uses the new key. Remove a fallback when nothing signed with it is left:
-session cookies expire after ``SESSION_LIFETIME_SECONDS`` (8 hours), path tokens
-after ``PROXY_TOKEN_MAX_AGE_SECONDS``, and the audit mirror lines stay verifiable
-for as long as the fallback is listed.
+Vše podepsané nebo zašifrované starým klíčem se nadále ověřuje, respektive
+dešifruje; nový materiál používá nový klíč. Záložní klíč odstraňte, až nezůstane
+nic, co by bylo jím podepsáno: cookie relací vyprší po ``SESSION_LIFETIME_SECONDS``
+(8 hodin), tokeny cest po ``PROXY_TOKEN_MAX_AGE_SECONDS`` a řádky auditního zrcadla
+zůstanou ověřitelné tak dlouho, dokud je záložní klíč uveden.
 
 .. note::
 
-   The locally encrypted secrets are re-encrypted only when they are saved again.
-   Keep the fallback until you have re-saved them, or moved to Vaultwarden.
+   Místně šifrovaná tajemství se znovu zašifrují až při dalším uložení. Záložní
+   klíč ponechte, dokud je neuložíte znovu nebo nepřesunete do Vaultwardenu.
