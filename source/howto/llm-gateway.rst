@@ -341,6 +341,12 @@ Spotřeba
 - ``group_by``: ``user``, ``model``, ``client``, ``day``, ``month``;
   ``from``/``to`` (``to`` je výlučné) místo ``month``.
 
+Každý uživatel vidí svou spotřebu (volání, tokeny, cenu v USD za měsíc,
+seskupenou podle modelu, klienta nebo dne) na stránce ``/account/usage``
+(postranní panel *Spotřeba LLM*). Agenti ji přečtou nástrojem management MCP
+``mcprack_get_llm_usage`` (správci také ``mcprack_admin_get_llm_usage``).
+Cena od dodavatele (*upstream*) se uživatelům nezobrazuje.
+
 Volání webového chatu se do ledgeru zapisují vždy s klientem ``web-chat``,
 i bez gateway (pak s cenou ``CHAT_PRICE_*``).
 
