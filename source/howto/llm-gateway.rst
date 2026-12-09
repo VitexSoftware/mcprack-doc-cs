@@ -109,6 +109,12 @@ ceníku a navíc ukládá, co OpenRouter skutečně naúčtoval (``usage.cost``;
 ``mcprack llm usage`` to ukazuje jako *upstream*), takže lze zkontrolovat marži.
 Provider bez klíče žádné modely nenabízí.
 
+Ledger nikdy neúčtuje méně, než kolik naúčtoval OpenRouter, plus marže
+(``usage.cost`` × (1 + ``LLM_OPENROUTER_MARGIN``)). Tím pokryje poplatky, které
+cena za token nevyjádří: obrázky, webové vyhledávání a zápis do cache. Ceny
+OpenRouteru neměňte ručně — marži řiďte jen proměnnou ``LLM_OPENROUTER_MARGIN``
+a ceny nechte přepočítat příkazem ``llm sync``.
+
 Pak nabídněte modely:
 
 .. code-block:: bash
@@ -255,11 +261,59 @@ Nastavíte je ručně (``mcprack llm model set qwen3.5-27b --price-input 0.6
    output [USD / 1M]    = hodinový náklad / (generované tokeny za hodinu) × (1 + marže) / kurz USD
    cacheRead            = input × LLM_PRICE_CACHE_READ_SHARE
 
-Parametry jsou v ``/etc/mcprack/env``: ``LLM_PRICE_POWER_W``,
-``LLM_PRICE_KWH_CZK``, ``LLM_PRICE_CAPEX_CZK``, ``LLM_PRICE_LIFETIME_YEARS``,
-``LLM_PRICE_UTILIZATION``, ``LLM_PRICE_MARGIN``,
-``LLM_PRICE_CACHE_READ_SHARE`` a ``LLM_PRICE_USD_CZK`` (kurz ČNB). Každý lze
-přepsat volbou příkazu.
+Tento výpočet platí pro lokální modely (provider ``local``). Ceny modelů
+z OpenRouteru se řídí jeho ceníkem, viz výše.
+
+Parametry jsou v ``/etc/mcprack/env``. Každý lze přepsat volbou příkazu.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 38 14 48
+
+   * - Proměnná
+     - Výchozí
+     - Význam
+   * - ``LLM_PRICE_POWER_W``
+     - 450
+     - příkon serveru pod zátěží [W]
+   * - ``LLM_PRICE_KWH_CZK``
+     - 6
+     - cena 1 kWh [Kč]
+   * - ``LLM_PRICE_CAPEX_CZK``
+     - 60000
+     - pořizovací cena hardwaru [Kč]
+   * - ``LLM_PRICE_LIFETIME_YEARS``
+     - 3
+     - životnost hardwaru [roky]
+   * - ``LLM_PRICE_UTILIZATION``
+     - 0.3
+     - podíl času, kdy server pracuje (0–1)
+   * - ``LLM_PRICE_MARGIN``
+     - 0.3
+     - marže (0.3 = +30 %)
+   * - ``LLM_PRICE_CACHE_READ_SHARE``
+     - 0.1
+     - cena čtení z cache jako podíl ceny vstupu
+   * - ``LLM_PRICE_USD_CZK``
+     - 21
+     - kurz ČNB [Kč za 1 USD]; udržujte aktuální
+
+Příklad s výchozími hodnotami: elektřina stojí 0,45 kW × 6 Kč = 2,70 Kč/h,
+odpis hardwaru 60 000 / (3 × 8 760 h × 0,3) = 7,61 Kč/h, dohromady 10,31 Kč/h.
+Při rychlosti 500 tok/s pro prompt a 30 tok/s pro generování vychází vstup
+na ≈ $0,35 a výstup na ≈ $5,91 za milion tokenů. Nejvíc cenu ovlivňuje
+``LLM_PRICE_UTILIZATION``: odpis hardwaru se dělí jen hodinami, kdy server
+skutečně pracuje. Při vytížení 1,0 by hodinový náklad klesl na 4,98 Kč.
+
+Doporučený postup:
+
+#. Nastavte parametry podle skutečného serveru (příkon pod zátěží, cena
+   hardwaru, aktuální kurz).
+#. Nechte model chvíli běžet přes gateway, aby ledger nasbíral časy volání.
+#. Spusťte ``llm calibrate`` a zkontrolujte vypsané rychlosti a ceny.
+#. Zapište je volbou ``--apply``.
+#. Případně ceny doladíte ručně v **Správa → LLM models**; ruční změna ceny
+   vypne automatické přeceňování.
 
 .. code-block:: bash
 
