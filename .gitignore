@@ -15,3 +15,8 @@ debian/*.debhelper.log
 .wakatime-project
 debian/mcprack-doc-cs/
 debian/*.debhelper
+debian/*.debhelper
+debian/*.substvars
+debian/debhelper-build-stamp
+debian/files
+debian/mcprack-doc-cs/
