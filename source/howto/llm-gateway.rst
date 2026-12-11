@@ -202,6 +202,37 @@ agenta. Klíč se zobrazí **jednou**; vytvoření dalšího pro stejného agent
 a stroj předchozí zneplatní a klíče lze na téže stránce zrušit. Osobní tokeny
 pro jiné účely (``mcprack-sync-*``, MCP relay) jsou na ``/account/tokens``.
 
+Makra v prostředí serveru
+-------------------------
+
+MCP server zaregistrovaný v mcpracku může gateway volat také — a jeho tokeny se
+pak napočítají uživateli, který ho používá. Místo pevných hodnot vložte do
+proměnných prostředí serveru (Správa → Servery → Upravit → *Environment
+Variables*) tato makra:
+
+.. code-block:: bash
+
+   OPENAI_BASE_URL={MCPRACK_LLM_URL}
+   OPENAI_API_KEY={MCPRACK_LLM_KEY}
+   LOCAL_MODEL_NAME=qwen3.5-27b      # alias, který smí uživatel použít
+
+- ``{MCPRACK_LLM_URL}`` se při každém čtení konfigurace nahradí hodnotou
+  ``PUBLIC_BASE_URL`` + ``/llm/v1``. Uložené zůstává makro, takže adresa
+  následuje změnu ``PUBLIC_BASE_URL``.
+- ``{MCPRACK_LLM_KEY}`` je osobní klíč gateway uživatele, pro kterého instance
+  serveru běží. mcprack ho vydá při prvním startu instance daného uživatele,
+  surový klíč drží jen v soukromém stavu proxy (``/run/mcprack``) a znovu ho
+  použije, dokud je token platný. Klíč se objeví na ``/account/llm`` jako
+  ``llm:mcp-<název serveru>`` a lze ho tam zrušit; další start vydá nový. Každé
+  volání se zapíše do ``llm_usage`` pod tímto uživatelem, takže
+  ``group_by=user`` ukáže, kdo co spotřeboval.
+
+Makra platí pro servery, které mcprack spouští jako lokální příkaz (stdio);
+u čistě síťového serveru (jen ``url``) se ``{MCPRACK_LLM_KEY}`` nenahradí.
+Neznámé makro zůstane beze změny, aby překlep zůstal vidět v prostředí procesu.
+``{MCPRACK_LLM_KEY}`` potřebuje nakonfigurovanou gateway (``LLM_UPSTREAM_*``
+nebo ``LLM_OPENROUTER_*``); obě makra potřebují ``PUBLIC_BASE_URL``.
+
 Volba uvažování
 ---------------
 
