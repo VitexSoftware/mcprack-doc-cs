@@ -125,6 +125,7 @@ Obsah
    concepts/access-control
    concepts/credentials
    concepts/audit
+   concepts/comparison-open-webui
 
 .. toctree::
    :maxdepth: 2
