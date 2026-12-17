@@ -1,30 +1,32 @@
 mcp-server-coinbase
 ===================
 
-Server MCP pro **Coinbase Advanced Trade API**: prostřednictvím něj lze získat účetové zůstatky, tržní data a objednávky. Balíček: ``coinbase-mcp-server``, doprovodný balíček: ``mcprack-mcp-server-coinbase``. Doprovodný balíček: ``mcprack-mcp-server-coinbase``. Binary: ``/usr/bin/coinbase-mcp-server``.
+MCP server pro **Coinbase Advanced Trade API**: zůstatky účtů, tržní data a
+pokyny k obchodu. Balíček: ``coinbase-mcp-server``; doprovodný balíček:
+``mcprack-mcp-server-coinbase``. Program: ``/usr/bin/coinbase-mcp-server``.
 
 .. code-block:: bash
 
    sudo apt install mcprack-mcp-server-coinbase
 
-Configuration
--------------
+Konfigurace
+-----------
 
 .. list-table::
    :header-rows: 1
    :widths: 34 10 56
 
-   * - Variable
-     - Required
-     - Meaning
+   * - Proměnná
+     - Povinná
+     - Význam
    * - ``COINBASE_API_KEY_NAME``
-     - yes
-     - Coinbase API key name (secret store)
+     - ano
+     - Název API klíče Coinbase (úložiště tajemství)
    * - ``COINBASE_PRIVATE_KEY``
-     - yes
-     - Matching private key (secret store)
+     - ano
+     - Odpovídající soukromý klíč (úložiště tajemství)
 
-Nástroje
+Registrace:
 
 .. code-block:: bash
 
@@ -32,15 +34,19 @@ Nástroje
    sudo mcprack server edit mcp-server-coinbase --add-secret-key <SECRET_VARIABLE>
    sudo mcprack secret set mcp-server-coinbase <SECRET_VARIABLE>
 
-dotazování na účet a zůstatek, tržní data a umístění objednávek; pro současnou seznam nástrojů přečtěte upstream README.
+``<SECRET_VARIABLE>`` nahraďte postupně každou tajnou proměnnou z tabulky.
 
-   Tento server může provádět **skutečné obchodování** s platnými klíči. Vytvořte API klíče s nejširším oprávněním, testujte s klíčem, který není schopen obchodovat, a nikdy nepuštějte asistenta ke stahování neohlášeného obchodování.
+Režim jen pro čtení: README žádný takový přepínač nepopisuje. Na cokoli jiného
+než záměrné obchodování používejte API klíč jen pro čtení.
 
-Tools
------
+Nástroje
+--------
 
-- Account and balance queries, market data and order placement; see the upstream README for the current tool list.
+- Dotazy na účty a zůstatky, tržní data a zadávání pokynů; aktuální seznam
+  nástrojů najdete v README původního projektu.
 
 .. warning::
 
-   This server can place **real trades** with valid keys. Create API keys with the narrowest permissions, test with a key that cannot trade, and never let an assistant trade unattended.
+   S platnými klíči může tento server provádět **skutečné obchody**. Vytvářejte
+   API klíče s co nejužšími oprávněními, zkoušejte s klíčem, který nemůže
+   obchodovat, a nikdy nenechávejte asistenta obchodovat bez dozoru.

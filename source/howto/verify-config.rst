@@ -1,61 +1,62 @@
-Verifying a configuration
-=========================
+Ověření konfigurace
+===================
 
 .. code-block:: bash
 
    sudo mcprack user config verify USERNAME [CLIENT]
 
-``CLIENT`` defaults to ``claude-code``. By default the command checks the user's
-aggregate endpoint, doing what an MCP client will do:
+``CLIENT`` je ve výchozím stavu ``claude-code``. Příkaz standardně zkontroluje
+agregovaný endpoint uživatele a udělá totéž, co udělá MCP klient:
 
-1. ``initialize`` (asking for protocol 2025-06-18),
+1. ``initialize`` (s požadavkem na protokol 2025-06-18),
 2. ``notifications/initialized``,
 3. ``tools/list``.
 
-and prints one line per server:
+a vypíše jeden řádek na server:
 
 .. code-block:: text
 
    OK    mcprack: 12 tool(s), protocol 2025-06-18, 1.4s
    All 1 server(s) verified.
 
-The exit status is 0 only if every server answered with tools. The probe goes
-through the same path as a real client — the reverse proxy and TLS, authentication,
-the relay and the MCP server behind it — so a green result is meaningful.
+Návratový kód je 0 jen tehdy, když každý server odpověděl s nástroji. Sonda jde
+stejnou cestou jako skutečný klient — přes reverzní proxy a TLS, ověření, relé a
+MCP server za ním — takže zelený výsledek má vypovídací hodnotu.
 
-Options
--------
+Volby
+-----
 
 ``--base-url URL``
-   Probe another origin with the same paths, for example ``http://127.0.0.1:8912``
-   to test mcprack itself without the reverse proxy and find which hop breaks.
+   Otestuje jiný původ se stejnými cestami, například ``http://127.0.0.1:8912``
+   pro test samotného mcpracku bez reverzní proxy, a zjistíte tak, který článek
+   selhává.
 
 ``--server NAME``
-   Check only this selected server through its individual relay (repeatable)
-   instead of checking the aggregate endpoint. The user must be permitted to use
-   and subscribed to that server.
+   Místo agregovaného endpointu zkontroluje jen tento vybraný server přes jeho
+   samostatné relé (volbu lze opakovat). Uživatel musí mít server povolený a
+   odebíraný.
 
 ``--timeout SECONDS``
-   Per-endpoint limit; a cold start takes a while. Default 60.
+   Limit na jeden endpoint; studený start chvíli trvá. Výchozí 60.
 
 ``--insecure``
-   Allow sending the credential over plain ``http`` to a non-loopback host.
+   Povolí odeslání přihlašovacího údaje po nešifrovaném ``http`` na hostitele,
+   který není loopback.
 
-Credentials during the check
-----------------------------
+Přihlašovací údaje při kontrole
+-------------------------------
 
-For the ``claude-code`` format the command creates a token with the scope
-``proxy:access`` valid for 15 minutes, uses it, and removes it (also when the
-check fails). The creation is audited. The other formats carry the credential in
-the URL, so no token is created.
+Pro formát ``claude-code`` příkaz vytvoří token se scope ``proxy:access`` platný
+15 minut, použije ho a odstraní (i když kontrola selže). Vytvoření se audituje.
+Ostatní formáty nesou přihlašovací údaj v URL, takže se žádný token nevytváří.
 
-The credential — the Authorization header or the path token in the URL — is only
-sent over ``https`` or to loopback; redirects are never followed with it.
+Přihlašovací údaj — hlavička Authorization nebo token v cestě URL — se posílá jen
+přes ``https`` nebo na loopback; přesměrování se s ním nikdy nenásleduje.
 
-The stand-alone probe
----------------------
+Samostatná sonda
+----------------
 
-``mcprack-mcp-probe`` checks any MCP HTTP endpoint when you only have a URL:
+``mcprack-mcp-probe`` zkontroluje libovolný HTTP endpoint MCP, když máte jen URL:
 
 .. code-block:: bash
 
@@ -63,17 +64,17 @@ The stand-alone probe
    MCPRACK_TOKEN=... mcprack-mcp-probe --bearer --tools https://mcprack.example.com/proxy/mcp/aggregate
    mcprack-mcp-probe --call list_dir --args '{"path": "."}' URL
 
-``--bearer`` reads the token from ``MCPRACK_TOKEN`` (never from the command line).
+``--bearer`` čte token z ``MCPRACK_TOKEN`` (nikdy z příkazového řádku).
 
 .. _verify-with-curl:
 
-Checking by hand with curl
+Ruční kontrola pomocí curl
 --------------------------
 
-On a machine without the mcprack tools you can run the same exchange with
-``curl``. A ``tools/list`` on its own is refused: the aggregate needs the session
-that ``initialize`` opens. ``MCPRACK_TOKEN`` is a token with the scope
-``proxy:access``, or an OAuth access token.
+Na stroji bez nástrojů mcpracku můžete stejnou výměnu provést pomocí ``curl``.
+Samotné ``tools/list`` se odmítne: agregát potřebuje relaci, kterou otevírá
+``initialize``. ``MCPRACK_TOKEN`` je token se scope ``proxy:access`` nebo
+přístupový token OAuth.
 
 .. code-block:: bash
 
@@ -96,27 +97,27 @@ that ``initialize`` opens. ``MCPRACK_TOKEN`` is a token with the scope
    curl -sS -w '\nHTTP %{http_code}\n' -X POST "$URL" "${H[@]}" \
      -d '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
 
-The answer can be an event stream; the JSON is then on the ``data:`` line. If
-``SID`` is empty, repeat step 1 with ``-i`` instead of ``-D - -o /dev/null`` to see
-the error.
+Odpověď může být proud událostí; JSON je pak na řádku ``data:``. Je-li ``SID``
+prázdné, zopakujte krok 1 s ``-i`` místo ``-D - -o /dev/null``, abyste viděli
+chybu.
 
 .. list-table::
    :header-rows: 1
    :widths: 40 60
 
-   * - Answer
-     - Meaning
+   * - Odpověď
+     - Význam
    * - ``400`` "Missing session ID"
-     - ``initialize`` failed or ``Mcp-Session-Id`` was not sent
+     - ``initialize`` selhalo nebo nebyla odeslána ``Mcp-Session-Id``
    * - ``401``
-     - The token is missing, expired, revoked or lacks the scope
+     - Token chybí, vypršel, byl odvolán nebo nemá potřebný scope
    * - ``403``
-     - The user has no server that is selected, enabled and permitted
-   * - ``200`` with ``"tools":[]``
-     - No server contributed a tool (:ref:`troubleshooting-no-tools`)
+     - Uživatel nemá žádný server, který by byl vybraný, zapnutý a povolený
+   * - ``200`` s ``"tools":[]``
+     - Žádný server nepřispěl nástrojem (:ref:`troubleshooting-no-tools`)
 
 .. note::
 
-   ``curl`` gets the token as a command-line argument, so other users of the
-   machine can see it in the process list. On a shared machine use
+   ``curl`` dostává token jako argument na příkazovém řádku, takže ho ostatní
+   uživatelé stroje vidí v seznamu procesů. Na sdíleném stroji použijte
    ``mcprack-mcp-probe --bearer``.

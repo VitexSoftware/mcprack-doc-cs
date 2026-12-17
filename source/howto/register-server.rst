@@ -1,11 +1,12 @@
-Registrování MCP serveru
-========================
+Registrace MCP serveru
+======================
 
-Server může být buď **lokální příkaz**, který provede mcprack pro každého uživatele (`stdio`), nebo
-**sítový koncový bod**, který mu přenáší (`http` nebo `sse`).
+Server je buď **lokální příkaz**, který mcprack spouští pro každého uživatele
+(``stdio``), nebo **síťový endpoint**, na který požadavky předává (``http`` nebo
+``sse``).
 
-Pomocí příkazového řádku
-------------------------
+Z příkazového řádku
+-------------------
 
 .. code-block:: bash
 
@@ -22,86 +23,87 @@ Pomocí příkazového řádku
        --label "NetBox" --transport http \
        --url https://netbox.example.com/mcp --enabled
 
-Příkaz `server vytvořit` je idempotentní: spuštění ho znovu aktualizuje server. Testujte ho:
+``server create`` je idempotentní: opětovné spuštění server aktualizuje.
+Vyzkoušejte ho:
 
 .. code-block:: bash
 
    sudo mcprack server test zabbix --timeout 30
 
-Tento příkaz provede rutinu MCP a zobrazí nástroje, zdroje a návody.
-Testujte příkaz bez registrování ho (forma používaná balíčky autopkgtests):
+Příkaz provede MCP handshake a vypíše nástroje, zdroje a prompty. Příkaz lze
+otestovat i bez registrace (tvar používaný v autopkgtestech balíčků):
 
 .. code-block:: bash
 
    sudo mcprack server probe /usr/bin/mcp-server-filesystem --set-env FS_READONLY=true
 
-Pomalý server (generování obrázků, dlouhé reporty) může potřebovat víc času,
-než je výchozí. Administrátor nastavuje timeout pro server; každý uživatel, který
-server smí používat, může na jeho stránce nastavit i **Váš timeout požadavku
-(sekundy)**. Osobní hodnota platí jen pro něj, je omezena
-``MCP_PROXY_USER_REQUEST_TIMEOUT_MAX`` (900 s) a zruší se volbou *Použít
-výchozí timeout*. Reverzní proxy (Apache ``ProxyTimeout``, nginx
-``proxy_read_timeout``) musí povolit alespoň stejně dlouhý požadavek.
+Pomalý server (generování obrázků, dlouhé sestavy) může potřebovat více času, než
+je výchozí. Administrátor nastavuje časový limit pro každý server; každý
+uživatel, který smí server používat, si na jeho stránce může nastavit také
+**Your request timeout (seconds)**. Osobní hodnota platí jen pro daného
+uživatele, je omezena volbou ``MCP_PROXY_USER_REQUEST_TIMEOUT_MAX`` (900 s) a
+odstraní se přes *Use default timeout*. Reverzní proxy (Apache ``ProxyTimeout``,
+nginx ``proxy_read_timeout``) musí dovolit alespoň stejně dlouhou dobu.
 
-V grafickém rozhraní
---------------------
+Ve webovém rozhraní
+-------------------
 
-*Správa → Servery → Nový* prochází stejnými poli. *Automatické odhalení* navrhne proměnné prostředí ze manifestu nebo dokumentace serveru; navrhované není uloženo do dokončeného formuláře. Vytvoření nebo upravování serveru požaduje znovu zadání hesla, pokud jste se nedávno přihlásili
+*Admin → Servers → New* vás provede stejnými poli. *Autodetect* navrhne proměnné
+prostředí z manifestu nebo dokumentace serveru; návrhy se neuloží, dokud
+formulář neodešlete. Při vytvoření nebo úpravě serveru budete vyzváni k
+opětovnému potvrzení hesla, pokud jste se nepřihlásili nedávno
 (:doc:`../security/reauthentication`).
 
 .. figure:: /_static/screenshots/admin-servers.png
-   :alt: Správa → Všechny servery
+   :alt: Admin → All Servers
    :width: 100%
 
-   Správa → Všechny servery
+   Admin → All Servers
 
 .. figure:: /_static/screenshots/admin-server-new.png
-   :alt: Správa → Formulář nového serveru
+   :alt: Admin → formulář nového serveru
    :width: 100%
 
-   Správa → Formulář nového serveru
+   Admin → formulář nového serveru
 
 Pravidla pro příkazy a URL
-Ověřují se při uložení serveru **a** opět při jeho použití (:doc:`../security/policies`):
-Příkaz v `/tmp`, `/var/tmp`, `/dev/shm`... nebo relativní cesta je odmítnut. `ALLOWED_COMMAND_DIRS` vytvoří dovolenou listu.
+--------------------------
 
-URL musí být `http` nebo `https`, bez údajů o autorizaci, a musí neukazovat na adresu link-local nebo metadata cloudu.
-----------------------------------------------------------------------------------------------------------------------
+Obojí se kontroluje při uložení serveru **a** znovu při jeho použití
+(:doc:`../security/policies`):
 
-`příkaz` předchozí `url`, pokud jsou nastaveny; nevyplňujte nevyužívaný jeden.
+- Příkaz v ``/tmp``, ``/var/tmp``, ``/dev/shm`` ... nebo relativní cesta se
+  odmítne. ``ALLOWED_COMMAND_DIRS`` z toho udělá seznam povolených adresářů.
+- URL musí být ``http`` nebo ``https``, bez přihlašovacích údajů, a nesmí mířit
+  na link-local adresu ani na adresu cloudových metadat.
+- Jsou-li nastaveny ``command`` i ``url``, má přednost ``command``; nepoužívané
+  pole ponechte prázdné.
+
 Instalace balíčků pro server
+----------------------------
 
-- A command in ``/tmp``, ``/var/tmp``, ``/dev/shm`` ... or a relative path is
-  refused. ``ALLOWED_COMMAND_DIRS`` makes this an allowlist.
-- A URL must be ``http`` or ``https``, without credentials, and must not point at
-  a link-local or cloud metadata address.
-- ``command`` wins over ``url`` when both are set; leave the unused one empty.
-
-Zapnutí a vypnutí
------------------
-
-*Admin → Install* installs a pip or npm package or pulls a Docker image and
-registers it. Inputs are validated, packages must be pinned to an exact version
-(``INSTALL_REQUIRE_PINNED``), pip installs wheels only
-(``INSTALL_ALLOW_SOURCE_BUILDS`` changes that) and npm never runs lifecycle
-scripts. If you use ``ALLOWED_COMMAND_DIRS`` include
+*Admin → Install* nainstaluje balíček pip nebo npm, případně stáhne obraz Dockeru,
+a zaregistruje ho. Vstupy se validují, balíčky musí být připnuté na přesnou verzi
+(``INSTALL_REQUIRE_PINNED``), pip instaluje jen wheely (mění to
+``INSTALL_ALLOW_SOURCE_BUILDS``) a npm nikdy nespouští skripty životního cyklu.
+Používáte-li ``ALLOWED_COMMAND_DIRS``, zahrňte do něj
 ``/var/lib/mcprack/installs``.
 
 .. figure:: /_static/screenshots/admin-install.png
-   :alt: Správa → Instalace nového serveru
+   :alt: Admin → Install New Server
    :width: 100%
 
-   Správa → Instalace nového serveru
+   Admin → Install New Server
 
 
-Servers that register themselves
---------------------------------
+Servery, které se registrují samy
+---------------------------------
 
-A server shipped as a Debian package with a *companion* package appears in the
-catalog as soon as the companion is installed — see :doc:`../servers/index`.
+Server dodávaný jako debianí balíček s *doprovodným* balíčkem se objeví v
+katalogu, jakmile doprovodný balíček nainstalujete — viz :doc:`../servers/index`.
 
-Enabling and disabling
-----------------------
+Zapnutí a vypnutí
+-----------------
 
 .. code-block:: bash
 

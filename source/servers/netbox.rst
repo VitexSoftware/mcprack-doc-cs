@@ -1,45 +1,47 @@
-MCP server pro **NetBox** infrastrukturní data (zdrojový repozitář: `netboxlabs/netbox-mcp-server <https://github.com/netbox-community/netbox-mcp-server>`__). Doprovodný balíček: ``netboxlabs/netbox-mcp-server``. Binární soubor: ``mcprack-mcp-server-netbox``.
-===================================================================================================================================================================================================================================================================
+mcp-server-netbox
+=================
 
-Konfigurace
+MCP server **jen pro čtení** pro data o infrastruktuře z **NetBoxu** (původní
+projekt: ``netboxlabs/netbox-mcp-server``). Doprovodný balíček:
+``mcprack-mcp-server-netbox``. Program: ``/usr/bin/mcp-server-netbox``.
 
 .. code-block:: bash
 
    sudo apt install mcprack-mcp-server-netbox
 
-Configuration
--------------
+Konfigurace
+-----------
 
 .. list-table::
    :header-rows: 1
    :widths: 34 10 56
 
-   * - Variable
-     - Required
-     - Meaning
+   * - Proměnná
+     - Povinná
+     - Význam
    * - ``NETBOX_URL``
-     - yes
-     - NetBox base URL
+     - ano
+     - Základní URL NetBoxu
    * - ``NETBOX_TOKEN``
-     - yes
-     - API token (secret store)
+     - ano
+     - API token (úložiště tajemství)
    * - ``VERIFY_SSL``
-     - no
-     - Verify certificates (default ``true``)
+     - ne
+     - Ověřovat certifikáty (výchozí ``true``)
    * - ``NETBOX_TIMEOUT``
-     - no
-     - Request timeout in seconds (default ``30.0``)
+     - ne
+     - Časový limit požadavku v sekundách (výchozí ``30.0``)
    * - ``NETBOX_READONLY``
-     - no
-     - ``true`` by default; guards the REST client against writes
+     - ne
+     - Ve výchozím stavu ``true``; chrání REST klienta před zápisy
    * - ``TRANSPORT``
-     - no
-     - ``stdio`` (default) or ``http``; mcprack needs ``stdio``
+     - ne
+     - ``stdio`` (výchozí) nebo ``http``; mcprack potřebuje ``stdio``
    * - ``ENABLE_PLUGIN_DISCOVERY``
-     - no
-     - Discover plugin object types at startup (default ``false``)
+     - ne
+     - Zjišťovat při startu typy objektů z pluginů (výchozí ``false``)
 
-Změňte `<SEKRETNÍ_PROMĚNNÁ>` na každou sekretní proměnnou z tabulky.
+Registrace:
 
 .. code-block:: bash
 
@@ -47,11 +49,12 @@ Změňte `<SEKRETNÍ_PROMĚNNÁ>` na každou sekretní proměnnou z tabulky.
    sudo mcprack server edit mcp-server-netbox --add-secret-key <SECRET_VARIABLE>
    sudo mcprack secret set mcp-server-netbox <SECRET_VARIABLE>
 
-Pouze čtení: Všechna nástrojí jsou pouze pro čtení.
+``<SECRET_VARIABLE>`` nahraďte postupně každou tajnou proměnnou z tabulky.
+
+Režim jen pro čtení: všechny nástroje jen čtou.
 
 Nástroje
+--------
 
-``false``, ``<SECRET_VARIABLE>``, ``netbox_get_objects``, ``netbox_get_object_by_id``.
---------------------------------------------------------------------------------------
-
-- ``netbox_get_objects``, ``netbox_get_object_by_id``, ``netbox_search_objects``, ``netbox_get_changelogs``.
+- ``netbox_get_objects``, ``netbox_get_object_by_id``, ``netbox_search_objects``,
+  ``netbox_get_changelogs``.

@@ -1,81 +1,84 @@
-Installation
-============
+Instalace
+=========
 
-Debian and Ubuntu packages
---------------------------
+Balíčky pro Debian a Ubuntu
+---------------------------
 
-mcprack is packaged for Debian 12/13 and Ubuntu 24.04 in the VitexSoftware
-repository.
+mcprack je zabalen pro Debian 12/13 a Ubuntu 24.04 v repozitáři VitexSoftware.
 
 .. code-block:: bash
 
    sudo apt install mcprack
 
-Optional components:
+Volitelné součásti:
 
 .. code-block:: bash
 
    sudo apt install python3-fastmcp        # per-user stdio proxies (a Recommends: installed by default)
 
-For the Vaultwarden secret backend install the Bitwarden CLI (``bw``) and set
-``BW_BIN`` if it is not at ``/usr/bin/bw``.
+Pro úložiště tajemství ve Vaultwardenu nainstalujte Bitwarden CLI (``bw``), a
+pokud není v ``/usr/bin/bw``, nastavte ``BW_BIN``.
 
-Files and directories
----------------------
+Soubory a adresáře
+------------------
 
 .. list-table::
    :header-rows: 1
    :widths: 35 65
 
-   * - Path
-     - Purpose
+   * - Cesta
+     - Účel
    * - ``/etc/mcprack/env``
-     - All settings (``root:mcprack``, mode ``0640``). Read by the service and by
-       the ``mcprack`` command.
+     - Veškeré nastavení (``root:mcprack``, práva ``0640``). Čte ho služba
+       i příkaz ``mcprack``.
    * - ``/etc/mcprack/admin-credentials``
-     - First administrator's generated password (root only; remove after use)
+     - Vygenerované heslo prvního administrátora (jen pro roota; po použití
+       smažte)
    * - ``/var/lib/mcprack``
-     - Database (SQLite by default), installed packages, ``.bw`` Vaultwarden state
+     - Databáze (ve výchozím stavu SQLite), nainstalované balíčky, stav
+       Vaultwardenu ``.bw``
    * - ``/run/mcprack``
-     - Volatile state of the per-user proxy processes (tmpfs, ``0700``)
+     - Dočasný stav proxy procesů jednotlivých uživatelů (tmpfs, ``0700``)
    * - ``/var/log/mcprack``
-     - ``access.log``, ``error.log`` and the audit mirror ``audit.log``
+     - ``access.log``, ``error.log`` a zrcadlo auditu ``audit.log``
    * - ``mcprack.service``
-     - systemd unit running gunicorn (4 workers, ``gthread``, 8 threads)
+     - Jednotka systemd spouštějící gunicorn (4 pracovní procesy, ``gthread``,
+       8 vláken)
 
-The command line tool
----------------------
+Nástroj pro příkazový řádek
+---------------------------
 
-``/usr/bin/mcprack`` loads ``/etc/mcprack/env`` when it can read it and forwards to
-the management CLI, so run it with ``sudo``:
+``/usr/bin/mcprack`` načte ``/etc/mcprack/env``, pokud ho smí číst, a předá řízení
+správcovskému CLI, proto ho spouštějte se ``sudo``:
 
 .. code-block:: bash
 
    sudo mcprack user list
    sudo mcprack server list
 
-See :doc:`reference/cli`.
+Viz :doc:`reference/cli`.
 
-Configuration after installation
---------------------------------
+Nastavení po instalaci
+----------------------
 
-Edit ``/etc/mcprack/env`` and restart the service:
+Upravte ``/etc/mcprack/env`` a restartujte službu:
 
 .. code-block:: bash
 
    sudo systemctl restart mcprack
 
-At least set ``PUBLIC_BASE_URL``. The settings are listed in
-:doc:`reference/configuration`. The installer never overwrites an existing
-``/etc/mcprack/env``.
+Nastavte alespoň ``PUBLIC_BASE_URL``. Všechny volby jsou uvedeny
+v :doc:`reference/configuration`. Instalátor existující ``/etc/mcprack/env``
+nikdy nepřepíše.
 
-Database
+Databáze
 --------
 
-The package asks ``dbconfig-common`` which engine to use: SQLite (the default, in
-``/var/lib/mcprack``), PostgreSQL or MySQL/MariaDB (install ``python3-psycopg2`` or
-``python3-pymysql``). The choice ends up in ``SQLALCHEMY_DATABASE_URI`` in
-``/etc/mcprack/env``. Migrations run on upgrade; to run them by hand:
+Balíček se přes ``dbconfig-common`` zeptá, který databázový stroj použít: SQLite
+(výchozí, ve ``/var/lib/mcprack``), PostgreSQL nebo MySQL/MariaDB (nainstalujte
+``python3-psycopg2`` nebo ``python3-pymysql``). Volba skončí v
+``SQLALCHEMY_DATABASE_URI`` v ``/etc/mcprack/env``. Migrace proběhnou při
+aktualizaci; ručně je spustíte takto:
 
 .. code-block:: bash
 
@@ -83,56 +86,55 @@ The package asks ``dbconfig-common`` which engine to use: SQLite (the default, i
 
 .. _install-resource-limits:
 
-Resource limits
----------------
+Limity prostředků
+-----------------
 
-The ``mcprack`` systemd unit caps the whole service cgroup: the web application
-**and every MCP server process it starts**. The package ships these defaults:
+Jednotka systemd ``mcprack`` omezuje cgroup celé služby: webovou aplikaci **i
+všechny procesy MCP serverů, které spustí**. Balíček má tyto výchozí hodnoty:
 
 .. list-table::
    :header-rows: 1
    :widths: 30 20 50
 
-   * - Setting
-     - Default
-     - Meaning
+   * - Nastavení
+     - Výchozí
+     - Význam
    * - ``MemoryMax``
      - ``4G``
-     - RAM for the service and all MCP server processes together
+     - RAM pro službu a všechny procesy MCP serverů dohromady
    * - ``TasksMax``
      - ``2048``
-     - Processes and threads
+     - Procesy a vlákna
    * - ``CPUQuota``
      - ``400%``
-     - Four CPU cores
+     - Čtyři jádra CPU
    * - ``LimitNOFILE``
      - ``16384``
-     - Open files and sockets per process
+     - Otevřené soubory a sokety na proces
 
-Each user's selected server runs as its own relay process plus the server itself,
-about 150–200 MB together, and every call of the Bitwarden CLI (``bw``) adds about
-180 MB while it runs. Estimate the memory you need as:
+Každý vybraný server uživatele běží jako vlastní proces relé plus samotný server,
+dohromady asi 150–200 MB, a každé volání Bitwarden CLI (``bw``) po dobu běhu
+přidá asi 180 MB. Potřebnou paměť odhadnete takto:
 
 .. code-block:: text
 
    MemoryMax ≈ 1 GB + 200 MB × users × selected servers in use at the same time
 
-For example, two users with 15 servers each need about 7 GB. Leave room for the
-database and the rest of the host: a limit close to the host's total RAM no longer
-protects anything.
+Například dva uživatelé po 15 serverech potřebují asi 7 GB. Nechte místo pro
+databázi a zbytek systému: limit blízký celkové RAM stroje už nic nechrání.
 
-A service that sits at its limit is slowed down by memory reclaim long before a
-process is killed. ``bw`` then gets slow and clients report ``Vaultwarden is busy``
-(:doc:`reference/troubleshooting`). Check the current usage and how often the
-limit was hit:
+Službu, která narazila na limit, zpomalí uvolňování paměti dlouho předtím, než
+dojde k ukončení některého procesu. ``bw`` pak zpomalí a klienti hlásí
+``Vaultwarden is busy`` (:doc:`reference/troubleshooting`). Aktuální spotřebu a
+počet dosažení limitu zjistíte takto:
 
 .. code-block:: bash
 
    systemctl status mcprack | grep Memory
    cat /sys/fs/cgroup/system.slice/mcprack.service/memory.events
 
-Raise a limit with a drop-in, never by editing the packaged unit, which an
-upgrade overwrites:
+Limit zvyšujte pomocí drop-in souboru, nikdy úpravou jednotky z balíčku, kterou
+aktualizace přepíše:
 
 .. code-block:: bash
 
@@ -143,31 +145,34 @@ upgrade overwrites:
    [Service]
    MemoryMax=7G
 
-To apply the new limit immediately, without a restart:
+Nový limit uplatníte okamžitě a bez restartu takto:
 
 .. code-block:: bash
 
    sudo systemctl set-property --runtime mcprack MemoryMax=7G
 
-Upgrading from 1.6.x
---------------------
+Aktualizace z verze 1.6.x
+-------------------------
 
-Back up the database first. The upgrade applies these migrations: per-user token
-and session versions, ``materialize_server_permissions``, ``add_login_throttle``
-and ``add_user_mfa``. They are reversible (``mcprack db downgrade``).
+Nejprve zálohujte databázi. Aktualizace provede tyto migrace: verze tokenů a
+relací jednotlivých uživatelů, ``materialize_server_permissions``,
+``add_login_throttle`` a ``add_user_mfa``. Jsou vratné
+(``mcprack db downgrade``).
 
-What changes for existing installations:
+Co se mění u existujících instalací:
 
-- **Server access is now explicit.** ``STRICT_SERVER_PERMISSIONS`` is ``true`` by
-  default. The migration grants every existing user the servers that are enabled
-  at that moment, so nobody loses access; new servers and new users need a grant.
-- **Administrators are asked for two-factor authentication** the first time they
-  open the admin area (:doc:`security/two-factor`). Set
-  ``MFA_REQUIRED_FOR_ADMINS=false`` to postpone it on a trusted network.
-- **Passwords** set from now on need 12 characters. Existing passwords still work.
-- **A weak or placeholder ``SECRET_KEY`` refuses to start.** Rotate with
-  ``SECRET_KEY_FALLBACKS`` (:doc:`howto/rotate-secret-key`).
-- **Admin API tokens created before the upgrade are not asked for a code.** Review
-  and rotate them.
-- **Old ``/proxy/mcp/<token>/<id>`` URLs keep working** until they expire or you run
-  ``mcprack user revoke-tokens``; users should download a new configuration.
+- **Přístup k serverům je nyní výslovný.** ``STRICT_SERVER_PERMISSIONS`` je ve
+  výchozím stavu ``true``. Migrace udělí každému existujícímu uživateli servery,
+  které jsou v tu chvíli zapnuté, takže nikdo o přístup nepřijde; nové servery a
+  noví uživatelé potřebují oprávnění.
+- **Po administrátorech se vyžaduje dvoufaktorové ověření**, když poprvé otevřou
+  administraci (:doc:`security/two-factor`). V důvěryhodné síti ho můžete odložit
+  nastavením ``MFA_REQUIRED_FOR_ADMINS=false``.
+- **Nově nastavovaná hesla** musí mít 12 znaků. Stávající hesla fungují dál.
+- **Se slabým nebo zástupným ``SECRET_KEY`` se aplikace nespustí.** Klíč vyměňte
+  s pomocí ``SECRET_KEY_FALLBACKS`` (:doc:`howto/rotate-secret-key`).
+- **Po tokenech administrátorského API vytvořených před aktualizací se kód
+  nevyžaduje.** Zkontrolujte je a vyměňte.
+- **Staré URL ``/proxy/mcp/<token>/<id>`` fungují dál**, dokud nevyprší nebo
+  nespustíte ``mcprack user revoke-tokens``; uživatelé by si měli stáhnout novou
+  konfiguraci.

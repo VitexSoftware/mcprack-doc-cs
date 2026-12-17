@@ -1,29 +1,29 @@
-Quickstart
-==========
+Rychlý start
+============
 
-This page takes a fresh Debian or Ubuntu host to a working instance with one MCP
-server and one connected client.
+Tato stránka vás dovede od čisté instalace Debianu nebo Ubuntu k funkční instanci
+s jedním MCP serverem a jedním připojeným klientem.
 
-1. Install
-----------
+1. Instalace
+------------
 
 .. code-block:: bash
 
    sudo apt install mcprack mcp-server-filesystem mcprack-mcp-server-filesystem
 
-The package creates the ``mcprack`` system user, generates a ``SECRET_KEY`` in
-``/etc/mcprack/env``, creates an initial administrator ``admin`` and writes its
-password to ``/etc/mcprack/admin-credentials`` (readable by root only). The
-companion package ``mcprack-mcp-server-filesystem`` registers the filesystem
-server in the catalog (see :doc:`servers/companion-packages`).
+Balíček vytvoří systémového uživatele ``mcprack``, vygeneruje ``SECRET_KEY`` do
+``/etc/mcprack/env``, založí prvního administrátora ``admin`` a jeho heslo zapíše
+do ``/etc/mcprack/admin-credentials`` (čitelné jen pro roota). Doprovodný balíček
+``mcprack-mcp-server-filesystem`` zaregistruje filesystem server do katalogu (viz
+:doc:`servers/companion-packages`).
 
-2. Open the portal
-------------------
+2. Otevření portálu
+-------------------
 
-mcprack listens on ``127.0.0.1:8912`` only (to change that, see
-:doc:`howto/change-listen-address`). Put a TLS reverse proxy in front of
-it (see :doc:`security/internet-checklist` for a ready Apache vhost) and set the
-public address:
+mcprack naslouchá jen na ``127.0.0.1:8912`` (jak to změnit, popisuje
+:doc:`howto/change-listen-address`). Předřaďte mu reverzní proxy s TLS (hotový
+virtual host pro Apache najdete v :doc:`security/internet-checklist`) a nastavte
+veřejnou adresu:
 
 .. code-block:: bash
 
@@ -31,8 +31,8 @@ public address:
    #   PUBLIC_BASE_URL=https://mcprack.example.com
    sudo systemctl restart mcprack
 
-Sign in as ``admin``. Administrators must set up two-factor authentication
-before they can use the admin area (:doc:`security/two-factor`).
+Přihlaste se jako ``admin``. Než budou administrátoři moci používat administraci,
+musí si nastavit dvoufaktorové ověření (:doc:`security/two-factor`).
 
 .. figure:: /_static/screenshots/login.png
    :alt: Přihlašovací stránka
@@ -40,21 +40,22 @@ before they can use the admin area (:doc:`security/two-factor`).
 
    Přihlašovací stránka
 
-3. Subscribe to a server and connect Claude Code
-------------------------------------------------
+3. Odběr serveru a připojení Claude Code
+----------------------------------------
 
 .. figure:: /_static/screenshots/servers.png
-   :alt: Stránka MCP servery: výběr serverů pro váš agregační endpoint
+   :alt: Stránka MCP servers: vyberte servery, které půjdou do agregovaného endpointu
    :width: 100%
 
-   Stránka MCP servery: výběr serverů pro váš agregační endpoint
+   Stránka MCP servers: vyberte servery, které půjdou do agregovaného endpointu
 
-1. Open *MCP servers*, subscribe to *Filesystem MCP Server*, and save. If the
-   administrator has not allowed access, open its card and request access.
-2. Return to the overview. It shows the aggregate URL and the servers available
-   through it.
-3. Create an API token with the scope ``proxy:access`` (user menu → API tokens).
-4. On your workstation:
+1. Otevřete *MCP servers*, přihlaste se k odběru *Filesystem MCP Server* a uložte.
+   Pokud vám administrátor přístup nepovolil, otevřete kartu serveru a požádejte
+   o něj.
+2. Vraťte se na přehled. Ukazuje agregovanou URL a servery, které jsou přes ni
+   dostupné.
+3. Vytvořte API token se scope ``proxy:access`` (uživatelské menu → API tokens).
+4. Na své pracovní stanici spusťte:
 
 .. code-block:: bash
 
@@ -63,34 +64,34 @@ before they can use the admin area (:doc:`security/two-factor`).
          https://mcprack.example.com/proxy/mcp/aggregate \
        --header "Authorization: Bearer $MCPRACK_TOKEN"
 
-The exact commands for your servers are shown on the *View & Copy* page of the
-``claude-code`` client. See :doc:`howto/connect-claude-code`.
+Přesné příkazy pro vaše servery najdete na stránce *View & Copy* klienta
+``claude-code``. Viz :doc:`howto/connect-claude-code`.
 
 .. figure:: /_static/screenshots/overview.png
-   :alt: Přehled: agregační URL a vaše servery
+   :alt: Přehled: agregovaná URL a vaše servery
    :width: 100%
 
-   Přehled: agregační URL a vaše servery
+   Přehled: agregovaná URL a vaše servery
 
-Chcete-li povolit správu mcprack pomocí AI agenta, zapněte OAuth. mcprack zajistí
-vestavěnou katalogovou položku ``mcprack-management``; udělte jí přístup a
-vyberte ji. Její nástroje se pak připojí do agregátu společně s ostatními
-vybranými servery. Viz :doc:`howto/manage-with-ai-agent`.
+Chcete-li, aby mcprack mohl spravovat AI agent, zapněte OAuth a přidejte položku
+``mcprack-management`` zobrazenou na stránce přehledu. Agent pak může přes
+ověřovaný řídicí endpoint přihlašovat odběry serverů a udržovat vaši osobní
+konfiguraci. Viz :doc:`howto/manage-with-ai-agent`.
 
-4. Check it
------------
+4. Ověření
+----------
 
 .. code-block:: bash
 
    sudo mcprack user config verify alice claude-code
 
-The command does what the client will do (``initialize`` then ``tools/list``)
-against the aggregate endpoint. Use ``--server filesystem`` to probe one
-subscribed server through its individual relay.
+Příkaz udělá totéž co klient (``initialize`` a poté ``tools/list``) proti
+agregovanému endpointu. Přepínačem ``--server filesystem`` vyzkoušíte jeden
+odebíraný server přes jeho samostatné relé.
 
-Next steps
-----------
+Další kroky
+-----------
 
-- :doc:`howto/register-server` — add your own servers
-- :doc:`howto/grant-access` — control who sees what
-- :doc:`security/overview` — what to configure before exposing mcprack
+- :doc:`howto/register-server` — přidejte vlastní servery
+- :doc:`howto/grant-access` — řiďte, kdo co vidí
+- :doc:`security/overview` — co nastavit, než mcprack vystavíte do sítě

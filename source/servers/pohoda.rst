@@ -1,43 +1,45 @@
-MCP server pro **Stormware Pohoda** účetnictví prostřednictvím mServer XML API:
-===============================================================================
+mcp-server-pohoda
+=================
 
-faktury, objednávky, zásoby a kontakty. Současný balíček:
-``mcprack-mcp-server-pohoda``. Binář: ``/usr/bin/mcp-server-pohoda``.
-PHP balíček větvky `dg/pohoda-mcp <https://github.com/dg/pohoda-mcp>`_.
+MCP server pro účetnictví **Stormware Pohoda** přes XML API mServeru: faktury,
+objednávky, zásoby a kontakty. Doprovodný balíček: ``mcprack-mcp-server-pohoda``.
+Program: ``/usr/bin/mcp-server-pohoda``.
 
-Konfigurace
+Balíček PHP vycházející z forku `dg/pohoda-mcp
+<https://github.com/dg/pohoda-mcp>`_.
 
 .. code-block:: bash
 
    sudo apt install mcprack-mcp-server-pohoda
 
-Configuration
--------------
+Konfigurace
+-----------
 
 .. list-table::
    :header-rows: 1
    :widths: 34 10 56
 
-   * - Variable
-     - Required
-     - Meaning
+   * - Proměnná
+     - Povinná
+     - Význam
    * - ``POHODA_URL``
-     - yes
-     - mServer URL (for example ``http://127.0.0.1:444``)
+     - ano
+     - URL mServeru (například ``http://127.0.0.1:444``)
    * - ``POHODA_ICO``
-     - yes
-     - IČO of the accounting unit
+     - ano
+     - IČO účetní jednotky
    * - ``POHODA_USERNAME``
-     - yes
-     - mServer user name
+     - ano
+     - Uživatelské jméno mServeru
    * - ``POHODA_PASSWORD``
-     - yes
-     - mServer password (secret store)
+     - ano
+     - Heslo mServeru (úložiště tajemství)
    * - ``POHODA_READ_ONLY``
-     - no
-     - Read-only unless ``false`` / ``0`` / ``no`` / ``off`` (companion default ``true``)
+     - ne
+     - Jen čtení, pokud není ``false`` / ``0`` / ``no`` / ``off`` (výchozí
+       v doprovodném balíčku ``true``)
 
-Chování v režimu čtení: nástroje pro zápis nejsou registrovány, dokud není nastaveno ``POHODA_READ_ONLY=false``.
+Registrace:
 
 .. code-block:: bash
 
@@ -49,10 +51,10 @@ Chování v režimu čtení: nástroje pro zápis nejsou registrovány, dokud ne
        --add-secret-key POHODA_PASSWORD
    sudo mcprack secret set mcp-server-pohoda POHODA_PASSWORD
 
+Režim jen pro čtení: zápisové nástroje se neregistrují, dokud nenastavíte
+``POHODA_READ_ONLY=false``.
+
 Nástroje
+--------
 
-Čtecí a (pokud povoleno) zápisový přístup k dokumentům a zásobám Pohody prostřednictvím mServeru.
--------------------------------------------------------------------------------------------------
-
-Read and (when enabled) write access to Pohoda documents and stock through
-mServer.
+Čtení a (po zapnutí) i zápis dokladů a zásob v Pohodě přes mServer.

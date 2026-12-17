@@ -1,60 +1,60 @@
-Kredence a tajné klíče
-======================
+Přihlašovací údaje a tajemství
+==============================
 
-Kde se kredence ukládají
-------------------------
+Kde jsou údaje uloženy
+----------------------
 
-Server vyhlašuje, jaké proměnné prostředí potřebuje. *Prosté* hodnoty (adresa URL, oblast) se ukládají do databáze. *Tajné* hodnoty (tokeny, hesla) se ukládají do tajného skladu, který může být jeden z:
-instance URL, a region) are stored in the database. *Secret* values (tokens,
-passwords) go to the secret store, which is one of:
+Server deklaruje, které proměnné prostředí potřebuje. *Běžné* hodnoty (URL
+instance, region) se ukládají do databáze. *Tajné* hodnoty (tokeny, hesla) jdou
+do úložiště tajemství, kterým je jedno z těchto:
 
 Vaultwarden / Bitwarden
-   Set ``BW_SERVER``, ``BW_CLIENTID``, ``BW_CLIENTSECRET`` and ``BW_PASSWORD``.
-   mcprack drives the ``bw`` CLI and keeps one vault item per server
-   (``BW_ITEM_PREFIX``, default ``MCP-``). The session key is passed to ``bw``
-   through the environment, never on its command line.
+   Nastavte ``BW_SERVER``, ``BW_CLIENTID``, ``BW_CLIENTSECRET`` a
+   ``BW_PASSWORD``. mcprack ovládá CLI ``bw`` a pro každý server vede jednu
+   položku trezoru (``BW_ITEM_PREFIX``, výchozí ``MCP-``). Klíč relace se ``bw``
+   předává přes prostředí, nikdy na příkazovém řádku.
 
-Rozlišení při příchodu požadavku
-Kredence se rozlišují při příchodu požadavku, nikoliv při zaregistrovaní serveru: první hodnoty sdílené správcem, poté vlastní přepsatky uživatele na vrchol. Výsledek je přidán do prostředí jednotlivého uživatele (procesu) nebo do hlavičky požadavku přepnutého požadavku. Nikdy se nedá vrátit na klienta.
-Co dostane spuštěný proces
-Jednotlivý proces uživatele získá pouze ``PATH``, ``LANG``/``LC_*``, ``HOME``, ``TZ``, nastavení proxy a certifikátu CA, plus vyřešené kredence svého vlastního serveru. Vlastní nastavení mcpracku – ``SECRET_KEY``, ``BW_*``, ``LDAP_*``, ``SMTP_*``, adresa URL databáze – nikdy nedojde na rozdíl od toho, že mohou být přidány neškodné názvy pomocí ``MCP_CHILD_ENV_ALLOW``. Rozlišené kredence se nacházejí v ``/run/mcprack`` (tmpfs, ``0600``) a odstraňují se, když je proces zastaven.
+Lokální šifrované úložiště
+   Použije se, je-li ``BW_SERVER`` prázdný. Hodnoty se šifrují klíčem odvozeným
+   ze ``SECRET_KEY``. ``SECRET_KEY_FALLBACKS`` umožňuje během rotace dál číst
+   staré klíče (:doc:`../howto/rotate-secret-key`).
 
-Vystavení správcům
+Ověření, které úložiště se používá:
 
 .. code-block:: bash
 
    sudo mcprack secret backend
 
-Návrat serverových tajných klíčů v jasné formě (``reveal_secrets``, editní formulář) a návrat hodnot přepsatků jiného uživatele jsou zaznamenány v auditovém záznamu spolu s administrátorem a serverem, nikdy nejsou hodnoty zobrazeny.
-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Nastavení tajemství
+-------------------
 
 .. code-block:: bash
 
-   sudo mcprack secret set zabbix ZABBIX_TOKEN      # prompts for the value
-   sudo mcprack secret list zabbix                  # which keys have a value
+   sudo mcprack secret set zabbix ZABBIX_TOKEN      # zeptá se na hodnotu
+   sudo mcprack secret list zabbix                  # které klíče mají hodnotu
    sudo mcprack secret unset zabbix ZABBIX_TOKEN
 
-Resolution at request time
---------------------------
+Dohledání při požadavku
+-----------------------
 
-Credentials are resolved when a request arrives, not when the server is
-registered: the administrator's shared values first, then the user's own override
-on top. The result goes to the per-user process (as its environment) or into the
-authentication header of a relayed request. It is never returned to the client.
+Přihlašovací údaje se dohledávají při příchodu požadavku, ne při registraci
+serveru: nejprve sdílené hodnoty administrátora, přes ně vlastní hodnoty
+uživatele. Výsledek se předá procesu uživatele (jako jeho prostředí), nebo se
+vloží do ověřovací hlavičky předávaného požadavku. Klientovi se nikdy nevrací.
 
-What a started process inherits
--------------------------------
+Co dědí spuštěný proces
+-----------------------
 
-A per-user process receives only ``PATH``, ``LANG``/``LC_*``, ``HOME``, ``TZ``,
-proxy and CA bundle settings, plus the resolved credentials of its own server.
-mcprack's own settings — ``SECRET_KEY``, ``BW_*``, ``LDAP_*``, ``SMTP_*``, the
-database URL — are never passed on. Add harmless names with
-``MCP_CHILD_ENV_ALLOW``. The resolved credentials live in ``/run/mcprack`` (tmpfs,
-``0600``) and are removed when the process is stopped.
+Proces uživatele dostane jen ``PATH``, ``LANG``/``LC_*``, ``HOME``, ``TZ``,
+nastavení proxy a CA svazku a dohledané údaje svého serveru. Vlastní nastavení
+mcpracku — ``SECRET_KEY``, ``BW_*``, ``LDAP_*``, ``SMTP_*``, URL databáze — se
+nikdy nepředávají. Neškodné názvy lze přidat přes ``MCP_CHILD_ENV_ALLOW``.
+Dohledané údaje jsou uloženy v ``/run/mcprack`` (tmpfs, ``0600``) a po zastavení
+procesu se smažou.
 
-Exposure to administrators
---------------------------
+Co vidí administrátoři
+----------------------
 
-Reading a server's secrets back in clear text (``reveal_secrets``, the edit form)
-and reading another user's override values are recorded in the audit trail with
-the administrator and the server, never the values.
+Zobrazení tajemství serveru v čitelné podobě (``reveal_secrets``, editační
+formulář) i čtení vlastních hodnot jiného uživatele se zapisuje do auditu
+s uvedením administrátora a serveru, nikdy hodnot.

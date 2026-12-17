@@ -1,39 +1,45 @@
-MCP server pro delegování jednoduchých úkolů místnímu LLM (kompatibilní s API OpenAI, například Ollama nebo LM Studio), tak aby cloudní asistent spotřeboval méně tokenů. Společný balíček: `mcprack-mcp-server-cc-token-saver`. Binář: `/usr/bin/mcp-server-cc-token-saver`.
-=============================================================================================================================================================================================================================================================================
+mcp-server-cc-token-saver
+=========================
 
-An MCP server that **delegates simple tasks to a local LLM** (any OpenAI-compatible endpoint, for example Ollama or LM Studio) so that a cloud assistant spends fewer tokens. Companion package: ``mcprack-mcp-server-cc-token-saver``. Binary: ``/usr/bin/mcp-server-cc-token-saver``.
+MCP server, který **deleguje jednoduché úlohy na lokální LLM** (jakýkoli endpoint
+kompatibilní s OpenAI, například Ollama nebo LM Studio), takže cloudový asistent
+spotřebuje méně tokenů. Doprovodný balíček:
+``mcprack-mcp-server-cc-token-saver``. Program:
+``/usr/bin/mcp-server-cc-token-saver``.
 
 .. code-block:: bash
 
    sudo apt install mcprack-mcp-server-cc-token-saver
 
-sudo apt install mcprack-mcp-server-cc-token-saver
---------------------------------------------------
+Konfigurace
+-----------
 
 .. list-table::
    :header-rows: 1
    :widths: 34 10 56
 
-   * - Variable
-     - Required
-     - Meaning
+   * - Proměnná
+     - Povinná
+     - Význam
    * - ``OPENAI_BASE_URL``
-     - no
-     - OpenAI-compatible API base URL (default ``http://localhost:1234/v1``)
+     - ne
+     - Základní URL API kompatibilního s OpenAI (výchozí
+       ``http://localhost:1234/v1``)
    * - ``OPENAI_API_KEY``
-     - no
-     - Key sent to the endpoint (default ``none``; usually ignored; secret store)
+     - ne
+     - Klíč posílaný na endpoint (výchozí ``none``; obvykle se ignoruje; úložiště
+       tajemství)
    * - ``LOCAL_MODEL_NAME``
-     - no
-     - Model to request (default ``qwen2.5-7b-instruct``)
+     - ne
+     - Požadovaný model (výchozí ``qwen2.5-7b-instruct``)
    * - ``LOCAL_LLM_TEMPERATURE``
-     - no
-     - Sampling temperature (default ``0.7``)
+     - ne
+     - Teplota vzorkování (výchozí ``0.7``)
    * - ``LOCAL_LLM_MAX_TOKENS``
-     - no
-     - Maximum tokens per response (default ``-1``, no limit)
+     - ne
+     - Nejvyšší počet tokenů v odpovědi (výchozí ``-1``, bez omezení)
 
-Registration:
+Registrace:
 
 .. code-block:: bash
 
@@ -41,11 +47,15 @@ Registration:
    sudo mcprack server edit mcp-server-cc-token-saver --add-secret-key <SECRET_VARIABLE>
    sudo mcprack secret set mcp-server-cc-token-saver <SECRET_VARIABLE>
 
-Replace ``<SECRET_VARIABLE>`` with each secret variable from the table.
+``<SECRET_VARIABLE>`` nahraďte postupně každou tajnou proměnnou z tabulky.
 
-Read-only behaviour: All tools only query the local model; none changes external state.
+Režim jen pro čtení: všechny nástroje se jen dotazují lokálního modelu; žádný
+nemění nic mimo.
 
-Tools
------
+Nástroje
+--------
 
-- ``query_local_llm``, ``query_local_llm_with_context``, ``list_available_models``, ``switch_model``, ``summarize_text``, ``generate_commit_message``, ``generate_unit_tests``, ``explain_code``, ``translate_text``.
+- ``query_local_llm``, ``query_local_llm_with_context``,
+  ``list_available_models``, ``switch_model``, ``summarize_text``,
+  ``generate_commit_message``, ``generate_unit_tests``, ``explain_code``,
+  ``translate_text``.

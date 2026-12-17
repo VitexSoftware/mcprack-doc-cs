@@ -1,5 +1,5 @@
-Přístup udělení
-===============
+Udělení přístupu
+================
 
 Vytvoření uživatele
 -------------------
@@ -9,17 +9,18 @@ Vytvoření uživatele
    sudo mcprack user create --username alice --email alice@example.com
    sudo mcprack user promote alice        # make an administrator
 
-LDAP users are created on their first sign-in (:doc:`../security/authentication`);
-under ``STRICT_SERVER_PERMISSIONS`` they see nothing until you grant access.
+Uživatelé z LDAP vznikají při prvním přihlášení
+(:doc:`../security/authentication`); při ``STRICT_SERVER_PERMISSIONS`` nevidí
+nic, dokud jim neudělíte přístup.
 
 .. figure:: /_static/screenshots/admin-users.png
-   :alt: Správa → Všichni uživatelé
+   :alt: Admin → All Users
    :width: 100%
 
-   Správa → Všichni uživatelé
+   Admin → All Users
 
-sudo mcprack user povýšit alice        # udělení administrátorských práv
-------------------------------------------------------------------------
+Povolení serverů
+----------------
 
 .. code-block:: bash
 
@@ -27,19 +28,19 @@ sudo mcprack user povýšit alice        # udělení administrátorských práv
    sudo mcprack user server deny alice zabbix
    sudo mcprack user server list alice
 
-Users can also request access from a denied server's detail card. Review pending
-requests under *Admin → Access Requests*. Approving a request allows that user to
-use the server but does not subscribe them automatically; they must select it on
-the *MCP servers* page. A denied request can be submitted again later.
+Uživatelé mohou o přístup také požádat z karty zakázaného serveru. Čekající
+žádosti vyřídíte v *Admin → Access Requests*. Schválením žádosti uživatel smí
+server používat, ale k odběru se automaticky nepřihlásí; musí si ho vybrat na
+stránce *MCP servers*. Zamítnutou žádost lze později podat znovu.
 
-sudo mcprack user server povolit alice zabbix
+Předvyberte uživateli servery (to, co skončí v jeho vygenerované konfiguraci):
 
 .. code-block:: bash
 
    sudo mcprack user server select alice zabbix netbox
 
-sudo mcprack user server zablokovat alice zabbix
-------------------------------------------------
+Použití šablony
+---------------
 
 .. code-block:: bash
 
@@ -47,11 +48,11 @@ sudo mcprack user server zablokovat alice zabbix
    sudo mcprack template set-servers support --allow zabbix --allow netbox --select zabbix
    sudo mcprack template apply support alice
 
-sudo mcprack user server seznam alice
--------------------------------------
+Osobní přihlašovací údaje
+-------------------------
 
-Uživatelé mohou také podat žádost o přístup z blokovaného serveru ze detailní karty. Nezamítnějte žádosti o přístup v *Admin → Žádosti o přístup*. Schválení žádosti umožní tomuto uživateli používat server, ale nepodpisuje je automaticky; musí jej vybrat na stránce *MCP serverů*. Žádost o přístup lze podat znovu později.
-Předselekce serverů pro uživatele (co končí v jejich generované konfiguraci):
+Pokud server dovoluje přepsání hodnot, může uživatel — nebo administrátor za něj
+— nastavit osobní hodnoty:
 
 .. code-block:: bash
 
@@ -61,12 +62,12 @@ Předselekce serverů pro uživatele (co končí v jejich generované konfigurac
 
 .. note::
 
-   Prefer the web interface (*Overrides*) or the REST API for secrets: a value
-   passed on the command line is visible in the process list. See
-   :doc:`../concepts/access-control` for what an override may contain.
+   Pro tajemství dejte přednost webovému rozhraní (*Overrides*) nebo REST API:
+   hodnota zadaná na příkazovém řádku je vidět v seznamu procesů. Co smí
+   přepsaná hodnota obsahovat, popisuje :doc:`../concepts/access-control`.
 
-Použití šablony
----------------
+Odebrání přístupu
+-----------------
 
 .. code-block:: bash
 
@@ -74,7 +75,7 @@ Použití šablony
    sudo mcprack user revoke-tokens alice    # kills proxy URLs, API tokens, OAuth tokens
    sudo mcprack user delete alice
 
-Disabling or deleting a user stops their running MCP server processes. After
-``revoke-tokens`` the user keeps the account and downloads a new configuration.
-sudo mcprack šablona nastavit-servery support --umožnit zabbix --umožnit netbox --vybrat zabbix
-sudo mcprack šablona použít support alice
+Zablokováním nebo smazáním uživatele se zastaví jeho běžící procesy MCP serverů.
+Po ``revoke-tokens`` uživateli účet zůstane a stáhne si novou konfiguraci.
+Administrátoři mají tytéž akce v *Admin → Users* („Revoke all tokens“) a v
+``POST /api/v1/admin/users/{id}/revoke-tokens``.

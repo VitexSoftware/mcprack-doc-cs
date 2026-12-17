@@ -1,61 +1,62 @@
-Sbírka Ansible
-==============
+Ansible kolekce
+===============
 
-`vitexsoftware.mcprack` instaluje, konfiguruje a spravuje mcprack. Obsahuje pouze
-mcprack **aplikaci**: balíček, `/etc/mcprack/env`, nginx předložku, lokální správce účtů a položky katalogu. Nastavení nasazování aplikace se vždykde nezajímá o běh samotných MCP serverů.
-Požadavky: cíle Debian nebo Ubuntu, a kolekce `community.general` pro pravidla UFW (vypnout pomocí `mcprack_firewall_enabled: false`).
+``vitexsoftware.mcprack`` instaluje, nastavuje a spravuje mcprack. Pokrývá pouze
+**aplikaci** mcprack: balíček, ``/etc/mcprack/env``, předřazený nginx, lokální
+administrátorské účty a položky katalogu. Běhové prostředí jednotlivých MCP
+serverů záměrně nespravuje.
+
+Požadavky: cílové stroje s Debianem nebo Ubuntu a kolekce ``community.general``
+pro pravidla UFW (vypnete ji pomocí ``mcprack_firewall_enabled: false``).
+
 Role
+----
 
-`vitexsoftware.mcprack.app`:
-přidá VitexSoftware repozitář APT a instaluje `mcprack` (opčně i místní server PostgreSQL pro něj);
+``vitexsoftware.mcprack.app``:
 
-překryje nasazovací nastavení nad `/etc/mcprack/env` (vlastní `SECRET_KEY` a URI databáze v balíčku nikdy nebývají přepsány);
------------------------------------------------------------------------------------------------------------------------------
-
-opčně představí aplikaci nginxem a otevře pravidla UFW;
-
-1. čeká na `/health` a odpovídající 200;
-vytvoří konfigurované lokální správce účtů, generují a ukládají jejich hesla pod `credentials/mcprack-admin-<user>.txt` (upravte do `.gitignore`);
-2. zaregistruje konfigurované servery katalogu.
-- Proměnná
-3. Výchozí hodnota
-4. Účel
-5. - ``vitexsoftware.mcprack``
-``credentials/mcprack-admin-<user>.txt``
-Název virtuálního hostitele a kontrolní hostitele
-6. - ``community.general``
+1. přidá apt repozitář VitexSoftware a nainstaluje ``mcprack`` (volitelně i
+   lokální server PostgreSQL);
+2. do ``/etc/mcprack/env`` doplní nastavení nasazení (``SECRET_KEY`` a URI
+   databáze z balíčku se nikdy nepřepisují);
+3. volitelně před aplikaci předřadí nginx a otevře pravidla UFW;
+4. počká, až ``/health`` odpoví 200;
+5. vytvoří nakonfigurované lokální administrátory a jejich vygenerovaná hesla
+   uloží do ``credentials/mcprack-admin-<user>.txt`` (přidejte do
+   ``.gitignore``);
+6. zaregistruje nakonfigurované servery do katalogu.
 
 .. list-table::
    :header-rows: 1
    :widths: 32 20 48
 
-   * - Variable
-     - Default
-     - Purpose
+   * - Proměnná
+     - Výchozí
+     - Účel
    * - ``mcprack_domain``
      - ``mcprack.example.com``
-     - Virtual host name and health-check host
+     - Název virtual hostu a host pro kontrolu dostupnosti
    * - ``mcprack_reverse_proxy_enabled``
      - ``true``
-     - Front with nginx on ``mcprack_http_port``
+     - Předřadit nginx na ``mcprack_http_port``
    * - ``mcprack_firewall_enabled``
      - ``true``
-     - Manage UFW rules
+     - Spravovat pravidla UFW
    * - ``mcprack_ufw_allow_from``
      - ``[]``
-     - CIDRs allowed through the firewall
+     - Rozsahy CIDR povolené ve firewallu
    * - ``mcprack_db_type``
      - ``pgsql``
-     - dbconfig-common backend
+     - Backend pro dbconfig-common
    * - ``mcprack_admin_users``
      - ``[]``
-     - Local administrators to create
+     - Lokální administrátoři k vytvoření
    * - ``mcprack_catalog_servers``
      - ``[]``
-     - Catalog entries to register
+     - Položky katalogu k registraci
 
-Secrets (``mcprack_db_password``, ``mcprack_ldap_bind_password``, ``mcprack_bw_*``)
-are empty by default: supply them from a vaulted vars file.
+Tajemství (``mcprack_db_password``, ``mcprack_ldap_bind_password``,
+``mcprack_bw_*``) jsou ve výchozím stavu prázdná: dodejte je ze souboru s
+proměnnými zašifrovaného pomocí Ansible Vault.
 
 .. code-block:: yaml
 
@@ -76,52 +77,53 @@ are empty by default: supply them from a vaulted vars file.
 
 .. note::
 
-   An administrator created by the role must set up two-factor authentication at the
-   first sign-in (``MFA_REQUIRED_FOR_ADMINS``). Put ``MFA_REQUIRED_FOR_ADMINS=false``
-   into the role's environment overlay if you provision administrators for
-   automation only, and use API tokens for that.
+   Administrátor vytvořený rolí si musí při prvním přihlášení nastavit
+   dvoufaktorové ověření (``MFA_REQUIRED_FOR_ADMINS``). Pokud administrátory
+   zakládáte jen pro automatizaci, přidejte ``MFA_REQUIRED_FOR_ADMINS=false`` do
+   nastavení prostředí v roli a používejte API tokeny.
 
-Modules
--------
+Moduly
+------
 
-All modules run the ``mcprack`` CLI on the managed node and need ``become: true``
-(``/etc/mcprack/env`` is ``root:mcprack 0640``). See ``ansible-doc
-vitexsoftware.mcprack.<name>``.
+Všechny moduly spouštějí CLI ``mcprack`` na spravovaném uzlu a potřebují
+``become: true`` (``/etc/mcprack/env`` má ``root:mcprack 0640``). Viz
+``ansible-doc vitexsoftware.mcprack.<name>``.
 
 .. list-table::
    :header-rows: 1
    :widths: 30 30 40
 
-   * - Module
-     - Wraps
-     - Purpose
+   * - Modul
+     - Obaluje
+     - Účel
    * - ``mcprack_server``
      - ``mcprack server ...``
-     - Register, update, remove catalog servers
+     - Registrace, úprava a odebrání serverů v katalogu
    * - ``mcprack_user``
      - ``mcprack user ...``
-     - Create, update, remove local users; admin flag; enable/disable; password
+     - Vytvoření, úprava a odebrání lokálních uživatelů; příznak administrátora;
+       zapnutí/vypnutí; heslo
    * - ``mcprack_user_access``
      - ``mcprack user server allow/deny``
-     - Per-user, per-server allow or deny
+     - Povolení nebo zákaz pro uživatele a server
    * - ``mcprack_user_selection``
      - ``mcprack user server select``
-     - A user's pre-selected servers
+     - Předvybrané servery uživatele
    * - ``mcprack_user_override``
      - ``mcprack user override ...``
-     - Per-user credential overrides
+     - Vlastní přihlašovací údaje uživatele
    * - ``mcprack_user_config``
      - ``mcprack user config show/download``
-     - Read-only: fetch a rendered client configuration
+     - Jen pro čtení: získání vygenerované konfigurace klienta
    * - ``mcprack_secret``
      - ``mcprack secret ...``
-     - Set or unset a server's secret keys
+     - Nastavení nebo zrušení tajných klíčů serveru
    * - ``mcprack_template``
      - ``mcprack template ...``
-     - Create, update, remove templates
+     - Vytvoření, úprava a odebrání šablon
    * - ``mcprack_template_apply``
      - ``mcprack template apply``
-     - Apply a template to a user (one-shot)
+     - Použití šablony na uživatele (jednorázové)
 
 .. code-block:: yaml
 

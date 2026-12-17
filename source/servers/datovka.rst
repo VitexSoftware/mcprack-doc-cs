@@ -1,42 +1,42 @@
-MCP-SERVER-DATOVKA
+mcp-server-datovka
 ==================
 
-Služba MCP pro české systém datové schránky (ISDS), která je postavena na FastMCP a na balíčku python3-datovka. Doprovodný balíček: mcprack-mcp-server-datovka. Binář: /usr/bin/mcp-server-datovka.
-Konfigurace
-Registrujte hodnoty přímo a umístěte heslo do úložiště tajných klíčů:
+MCP server pro český systém datových schránek **ISDS** postavený na FastMCP a
+``python3-datovka``. Doprovodný balíček: ``mcprack-mcp-server-datovka``. Program:
+``/usr/bin/mcp-server-datovka``.
 
 .. code-block:: bash
 
    sudo apt install mcprack-mcp-server-datovka
 
-Configuration
--------------
+Konfigurace
+-----------
 
 .. list-table::
    :header-rows: 1
    :widths: 25 25 50
 
-   * - Variable
-     - Default
-     - Meaning
+   * - Proměnná
+     - Výchozí hodnota
+     - Význam
    * - ``DATOVKA_USERNAME``
-     - *required*
-     - ISDS login name
+     - *povinná*
+     - Přihlašovací jméno do ISDS
    * - ``DATOVKA_PASSWORD``
-     - *required*
-     - ISDS password (keep it in the secret store)
+     - *povinná*
+     - Heslo do ISDS (uložte do úložiště tajemství)
    * - ``DATOVKA_URL``
-     - production endpoint
-     - Use the testing sandbox (``https://ws1.czebox.cz/``) while you try it out
+     - produkční endpoint
+     - Při zkoušení použijte testovací prostředí (``https://ws1.czebox.cz/``)
    * - ``DATOVKA_SAVE_DIR``
      - ``~/datovka-attachments``
-     - Where ``save_attachments`` writes files
+     - Kam ``save_attachments`` zapisuje soubory
    * - ``READ_ONLY``
      - ``true``
-     - ``send_message``, ``send_text_message`` and ``mark_message_read`` refuse while
-       it is true
+     - Dokud je true, ``send_message``, ``send_text_message`` a
+       ``mark_message_read`` se odmítají
 
-Register the plain values and keep the password in the secret store:
+Běžné hodnoty uveďte v registraci a heslo ponechte v úložišti tajemství:
 
 .. code-block:: bash
 
@@ -47,31 +47,32 @@ Register the plain values and keep the password in the secret store:
    sudo mcprack secret set mcp-server-datovka DATOVKA_USERNAME
    sudo mcprack secret set mcp-server-datovka DATOVKA_PASSWORD
 
-Data boxes carry legally binding messages. Allow sending only for people who are
-entitled to send on behalf of the box, ideally through a per-user override of
-``DATOVKA_USERNAME`` and ``DATOVKA_PASSWORD``.
+Datovými schránkami chodí právně závazné zprávy. Odesílání povolte jen lidem
+oprávněným posílat za danou schránku, ideálně přes přepsání ``DATOVKA_USERNAME``
+a ``DATOVKA_PASSWORD`` po uživatelích.
 
-Tools
------
+Nástroje
+--------
 
 .. list-table::
    :header-rows: 1
    :widths: 30 70
 
-   * - Tool
-     - Purpose
+   * - Nástroj
+     - Účel
    * - ``list_received_messages``, ``list_sent_messages``
-     - Summaries, most recent first (without a date range ISDS returns about 90 days)
+     - Přehledy od nejnovějších (bez zadaného období vrací ISDS asi 90 dní)
    * - ``get_message``, ``get_sent_message``
-     - A full message; attachment bytes only on request (base64)
+     - Celá zpráva; obsah příloh jen na vyžádání (base64)
    * - ``save_attachments``
-     - Save documents as files under ``DATOVKA_SAVE_DIR`` (never overwrites), so large
-       files do not pass through the conversation
+     - Uloží dokumenty jako soubory do ``DATOVKA_SAVE_DIR`` (nikdy nepřepisuje),
+       takže velké soubory neprocházejí konverzací
    * - ``find_data_box``
-     - Find a recipient's box id by name, trade name or IČO (offline directory first)
+     - Najde id schránky příjemce podle jména, obchodní firmy nebo IČO (nejprve
+       v offline adresáři)
    * - ``send_message``, ``send_text_message``
-     - Send a message / compose plain text as a PDF and send it (**write**)
+     - Odeslání zprávy / z prostého textu sestaví PDF a odešle ho (**zápis**)
    * - ``mark_message_read``
-     - Mark as read (**write**)
+     - Označí zprávu jako přečtenou (**zápis**)
    * - ``ping``
-     - Check that the session is alive
+     - Ověří, že relace žije

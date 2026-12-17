@@ -1,42 +1,47 @@
-MCP server pro **Redmine** (zdroj: `jztan/redmine-mcp-server`): projekty, úkoly, záznam času, wiki, verze a soubory. Doprovodný balíček: `mcprack-mcp-server-redmine`. Binární soubor: `/usr/bin/mcp-server-redmine`.
-=====================================================================================================================================================================================================================
+mcp-server-redmine
+==================
 
-An MCP server for **Redmine** (upstream: ``jztan/redmine-mcp-server``): projects, issues, time tracking, wiki, versions and files. Companion package: ``mcprack-mcp-server-redmine``. Binary: ``/usr/bin/mcp-server-redmine``.
+MCP server pro **Redmine** (původní projekt: ``jztan/redmine-mcp-server``):
+projekty, úkoly, vykazování času, wiki, verze a soubory. Doprovodný balíček:
+``mcprack-mcp-server-redmine``. Program: ``/usr/bin/mcp-server-redmine``.
 
 .. code-block:: bash
 
    sudo apt install mcprack-mcp-server-redmine
 
-sudo apt install mcprack-mcp-server-redmine
--------------------------------------------
+Konfigurace
+-----------
 
 .. list-table::
    :header-rows: 1
    :widths: 34 10 56
 
-   * - Variable
-     - Required
-     - Meaning
+   * - Proměnná
+     - Povinná
+     - Význam
    * - ``REDMINE_URL``
-     - yes
-     - Redmine base URL
+     - ano
+     - Základní URL Redmine
    * - ``REDMINE_API_KEY``
-     - yes
-     - API key (legacy auth mode; secret store). Alternatively ``REDMINE_USERNAME`` + ``REDMINE_PASSWORD``
+     - ano
+     - API klíč (režim ověřování legacy; úložiště tajemství). Případně
+       ``REDMINE_USERNAME`` + ``REDMINE_PASSWORD``
    * - ``REDMINE_AUTH_MODE``
-     - no
-     - ``legacy`` (default), ``legacy-per-user``, ``oauth``, ``oauth-proxy`` or ``api-key-login``
+     - ne
+     - ``legacy`` (výchozí), ``legacy-per-user``, ``oauth``, ``oauth-proxy``
+       nebo ``api-key-login``
    * - ``REDMINE_MCP_READ_ONLY``
-     - no
-     - ``false`` by default; ``true`` blocks all create/update/delete tools
+     - ne
+     - Ve výchozím stavu ``false``; ``true`` zablokuje všechny nástroje pro
+       vytváření, úpravy a mazání
    * - ``REDMINE_MCP_ALLOW_TOOLS``
-     - no
-     - Expose only these tools (comma-separated)
+     - ne
+     - Zpřístupnit jen tyto nástroje (oddělené čárkou)
    * - ``REDMINE_MCP_TRANSPORT``
-     - no
-     - The companion sets ``stdio``
+     - ne
+     - Doprovodný balíček nastavuje ``stdio``
 
-Registration:
+Registrace:
 
 .. code-block:: bash
 
@@ -44,11 +49,14 @@ Registration:
    sudo mcprack server edit mcp-server-redmine --add-secret-key <SECRET_VARIABLE>
    sudo mcprack secret set mcp-server-redmine <SECRET_VARIABLE>
 
-Replace ``<SECRET_VARIABLE>`` with each secret variable from the table.
+``<SECRET_VARIABLE>`` nahraďte postupně každou tajnou proměnnou z tabulky.
 
-Read-only behaviour: Set ``REDMINE_MCP_READ_ONLY=true`` to block writes; the companion does not set it.
+Režim jen pro čtení: zápisy zablokujete nastavením
+``REDMINE_MCP_READ_ONLY=true``; doprovodný balíček ho nenastavuje.
 
-Tools
------
+Nástroje
+--------
 
-- Read and write tools for issues, projects, time entries, wiki pages, versions, relations and files (79 tools). The upstream README lists them.
+- Čtecí a zápisové nástroje pro úkoly, projekty, vykázaný čas, stránky wiki,
+  verze, vazby a soubory (79 nástrojů). Jejich seznam je v README původního
+  projektu.

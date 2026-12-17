@@ -1,45 +1,49 @@
 mcp-server-graylog
 ==================
 
-An MCP server for **Graylog** log management. It runs in one of two modes: ``bridge``
-forwards to the experimental built-in MCP endpoint (``/api/mcp``) of Graylog 7.1+,
-``api`` serves a fixed set of read-only REST tools. Companion package:
-``mcprack-mcp-server-graylog``. Binary: ``/usr/bin/mcp-server-graylog``.
+MCP server pro správu logů v **Graylogu**. Běží v jednom ze dvou režimů:
+``bridge`` přeposílá na experimentální vestavěný MCP endpoint (``/api/mcp``)
+Graylogu 7.1+, ``api`` poskytuje pevnou sadu nástrojů REST jen pro čtení.
+Doprovodný balíček: ``mcprack-mcp-server-graylog``. Program:
+``/usr/bin/mcp-server-graylog``.
 
 .. code-block:: bash
 
    sudo apt install mcprack-mcp-server-graylog
 
-Configuration
--------------
+Konfigurace
+-----------
 
 .. list-table::
    :header-rows: 1
    :widths: 28 12 60
 
-   * - Variable
-     - Required
-     - Meaning
+   * - Proměnná
+     - Povinná
+     - Význam
    * - ``GRAYLOG_MODE``
-     - no
-     - ``bridge`` (default) or ``api``
+     - ne
+     - ``bridge`` (výchozí) nebo ``api``
    * - ``GRAYLOG_URL``
-     - no
-     - Graylog base URL (default ``http://127.0.0.1:9000``; a trailing ``/api`` is stripped)
+     - ne
+     - Základní URL Graylogu (výchozí ``http://127.0.0.1:9000``; koncové ``/api``
+       se odstraní)
    * - ``GRAYLOG_API_TOKEN``
-     - yes
-     - Graylog API token (secret store); ``GRAYLOG_TOKEN`` is accepted as an alias
+     - ano
+     - API token Graylogu (úložiště tajemství); jako alias se přijímá
+       ``GRAYLOG_TOKEN``
    * - ``GRAYLOG_READ_ONLY``
-     - no
-     - ``true`` by default; in bridge mode hides tools that are not read-only (API mode is always read-only)
+     - ne
+     - Ve výchozím stavu ``true``; v režimu bridge skryje nástroje, které nejsou
+       jen pro čtení (režim API jen čte vždy)
    * - ``GRAYLOG_TIMEOUT``, ``GRAYLOG_MAX_CHARS``
-     - no
-     - Seconds per request (30) and output truncation limit (100000)
+     - ne
+     - Sekundy na požadavek (30) a limit zkrácení výstupu (100000)
    * - ``GRAYLOG_VERIFY_TLS``
-     - no
-     - ``true`` by default; verify the Graylog certificate
+     - ne
+     - Ve výchozím stavu ``true``; ověřuje certifikát Graylogu
 
-Registration:
+Registrace:
 
 .. code-block:: bash
 
@@ -49,15 +53,16 @@ Registration:
        --add-secret-key GRAYLOG_API_TOKEN
    sudo mcprack secret set mcp-server-graylog GRAYLOG_API_TOKEN
 
-Tools
------
+Nástroje
+--------
 
-- API mode (all read-only): ``server_info``, ``stream_list``, ``stream_get``,
-  ``search_messages``, ``field_list``.
-- Bridge mode: the tools Graylog itself publishes. Mutating ones stay hidden until
-  ``GRAYLOG_READ_ONLY=false``.
+- Režim API (vše jen pro čtení): ``server_info``, ``stream_list``,
+  ``stream_get``, ``search_messages``, ``field_list``.
+- Režim bridge: nástroje, které zveřejňuje sám Graylog. Měnící zůstávají skryté,
+  dokud nenastavíte ``GRAYLOG_READ_ONLY=false``.
 
 .. note::
 
-   Prefer ``GRAYLOG_MODE=api`` unless the built-in MCP endpoint is enabled on your
-   Graylog. Give searches a Lucene query and a short time window.
+   Nemáte-li na Graylogu zapnutý vestavěný MCP endpoint, použijte raději
+   ``GRAYLOG_MODE=api``. Vyhledávání zadávejte s dotazem Lucene a krátkým časovým
+   oknem.

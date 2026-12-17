@@ -1,50 +1,47 @@
-Ovládání přístupu
-=================
+Řízení přístupu
+===============
 
 Servery, oprávnění a výběry
 ---------------------------
 
-Tři samostatné věci rozhodují o tom, co vidí uživatel:
+O tom, co uživatel vidí, rozhodují tři nezávislé věci:
 
 .. list-table::
    :header-rows: 1
    :widths: 22 78
 
-   * - Concept
-     - Meaning
-   * - Enabled
-     - Administrator-level switch of a server. A disabled server cannot be
-       selected or reached; its information card remains visible to signed-in
-       users.
-   * - Permission
-     - Whether a user *may* use a server (an allow or deny row per user and
-       server).
-   * - Selection
-     - The servers a user *chose* to include in their aggregate endpoint.
+   * - Pojem
+     - Význam
+   * - Zapnutí
+     - Přepínač serveru na úrovni administrátora. Vypnutý server nelze vybrat ani
+       oslovit; jeho informační karta zůstává přihlášeným uživatelům viditelná.
+   * - Oprávnění
+     - Zda uživatel server *smí* používat (povolující nebo zakazující záznam pro
+       dvojici uživatel a server).
+   * - Výběr
+     - Servery, které si uživatel *zvolil* do svého agregovaného endpointu.
 
-Souborůvky
-*Soubor konfiguračního šablonu* spojuje oprávnění a předselektované servery (například "tým podpory"). Aplikace šablonu uživateli nahrazí jeho oprávnění a výběry šablonou; individuální připojovací údaje zůstávají nezměněny. Šablony nejsou živé odkazy; upravit jednu nezmění uživatele, kterým byl aplikován.
-Individuální přepisové přepisové
-Server může umožnit uživatelům přepisovat individuální hodnoty prostředníku (například osobní token API). Pravidla chrání sdílené připojovací údaje:
-Uživatel může nastavit jen názvy, které server deklaruje, a názvy, které vypadají jako připojovací údaje — poslední slovo končí na ``TOKEN``, ``SECRET``, ``PASSWORD``, ``KEY``, ``PAT``, ``AUTH``, ``COOKIE`` nebo podobně. Názvy, které změní chování procesu (``PATH``, ``LD_*``, ``NODE_OPTIONS``, ``PYTHON*``, nastavení proxy a certifikátů ...) jsou vždy odmítnuty.
+Při ``STRICT_SERVER_PERMISSIONS=true`` (výchozí) nemá uživatel bez záznamů
+o oprávnění žádný použitelný server: přístup musí být udělen výslovně. Karty
+serverů si přesto může prohlížet a o oprávnění požádat. Je to důležité proto, že
+účet z LDAP vzniká při prvním přihlášení komukoli, koho adresář ověří. Na
+``false`` to nastavte jen v důvěryhodné síti, kde smí všichni používat všechno.
 
-Requesting access
------------------
+Žádost o přístup
+----------------
 
-Pokud uživatel převede *hodnotu koncového bodu* (název končící na ``_URL``, ``_HOST``, ``_INSTANCE``, ``_ENDPOINT``), šifrované připojovací údaje správce nebudou přenášeny s ním; místo toho se použijí vlastní připojovací údaje uživatele.
-Administrátoři
-Administrátoři mohou používat administrativní oblast a administrativní API REST. Nutí se použít druhý faktor (:doc:`../security/two-factor`) a musí znovu potvrdit heslo před provedením nebezpečných operací (:doc:`../security/reauthentication`).
-Pro přístup k katalogu MCP lze administrátorům každý **zapnutý** server použít bez explicitního povolení řádku - server zaregistrovaný po jejich ACL byl by jinak nepřístupný, protože administrátoři nemohou podávat žádosti o přístup. Explicitní **záměr** řádek je stále platný. Neadministrátoři si zachovávají pravidla výše.
-request can be submitted again later.
+Uživatel, který nesmí používat zapnutý server, o něj může požádat z jeho karty.
+Čekající žádosti administrátor vyřizuje v *Admin → Access Requests*. Schválením
+se udělí oprávnění, ale server se uživateli nepřidá do odběrů; vybere si ho sám
+na stránce *MCP servers*. Zamítnutou žádost lze později podat znovu.
 
-Templates
----------
+Šablony
+-------
 
-A *configuration template* bundles permissions and pre-selected servers (for
-example "support team"). Applying a template to a user replaces their permissions
-and selection with the template's; individual credential overrides are kept.
-Templates are not live links — editing one does not change users it was applied
-to.
+*Konfigurační šablona* sdružuje oprávnění a předvybrané servery (například „tým
+podpory“). Použitím šablony se oprávnění a výběr uživatele nahradí obsahem
+šablony; individuálně přepsané přihlašovací údaje zůstanou. Šablona není živá
+vazba — její úprava nezmění uživatele, na které už byla použita.
 
 .. code-block:: bash
 
@@ -52,31 +49,31 @@ to.
    sudo mcprack template set-servers support --allow zabbix --allow redmine --select zabbix
    sudo mcprack template apply support alice
 
-Per-user overrides
-------------------
+Vlastní hodnoty uživatele
+-------------------------
 
-A server can allow users to override individual environment values (for example a
-personal API token). Rules that protect the shared credentials:
+Server může uživatelům dovolit přepsat jednotlivé hodnoty prostředí (například
+osobní API token). Sdílené přihlašovací údaje chrání tato pravidla:
 
-- A user may set only the names the server declares, plus names that look like a
-  credential — whose last word is ``TOKEN``, ``SECRET``, ``PASSWORD``, ``KEY``,
-  ``PAT``, ``AUTH``, ``COOKIE`` or similar. Names
-  that change how a process behaves (``PATH``, ``LD_*``, ``NODE_OPTIONS``,
-  ``PYTHON*``, proxy and CA settings ...) are always refused.
-  ``OVERRIDE_UNDECLARED_KEYS=any`` allows other free-form names; the refusal list
-  still applies.
-- If a user re-points an *endpoint* value (a name ending ``_URL``, ``_HOST``,
-  ``_INSTANCE``, ``_ENDPOINT``), the administrator's shared secrets are **not**
-  passed along with it: the user's own credentials are used instead.
+- Uživatel smí nastavit jen názvy, které server deklaruje, a dále názvy
+  vypadající jako přihlašovací údaj — takové, jejichž poslední slovo je
+  ``TOKEN``, ``SECRET``, ``PASSWORD``, ``KEY``, ``PAT``, ``AUTH``, ``COOKIE`` a
+  podobně. Názvy, které mění chování procesu (``PATH``, ``LD_*``,
+  ``NODE_OPTIONS``, ``PYTHON*``, nastavení proxy a CA ...), se odmítají vždy.
+  ``OVERRIDE_UNDECLARED_KEYS=any`` povolí i jiné libovolné názvy; seznam
+  zakázaných platí dál.
+- Pokud uživatel přesměruje hodnotu určující *endpoint* (název končící na
+  ``_URL``, ``_HOST``, ``_INSTANCE``, ``_ENDPOINT``), sdílená tajemství
+  administrátora se s ní **nepředají**: použijí se jen vlastní údaje uživatele.
 
-Administrators
+Administrátoři
 --------------
 
-Administrators can use the admin area and the admin REST API. They need a second
-factor (:doc:`../security/two-factor`) and must confirm the password again before
-the most dangerous actions (:doc:`../security/reauthentication`).
+Administrátoři mohou používat administraci a administrátorské REST API.
+Potřebují druhý faktor (:doc:`../security/two-factor`) a před nejrizikovějšími
+akcemi musí znovu potvrdit heslo (:doc:`../security/reauthentication`).
 
-For MCP catalog access, an administrator may use every **enabled** server without
-an explicit allow row — a server registered after their ACL was written would
-otherwise be unreachable, because administrators cannot submit access requests.
-An explicit **deny** row still wins. Non-administrators keep the rules above.
+V katalogu MCP smí administrátor používat každý **zapnutý** server i bez
+výslovného povolení — jinak by server zaregistrovaný po sepsání jeho oprávnění
+byl nedostupný, protože administrátor nemůže podávat žádosti o přístup. Výslovný
+**zákaz** má přesto přednost. Pro ostatní uživatele platí pravidla uvedená výše.

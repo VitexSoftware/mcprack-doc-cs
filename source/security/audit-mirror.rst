@@ -1,25 +1,25 @@
-The audit mirror
-================
+Zrcadlo auditu
+==============
 
-The audit table can be edited by anyone with database access, and nothing in it
-would show. So every audit event is **also** written, as one authenticated line, to
-places the database does not control:
+Tabulku auditu může upravit každý, kdo má přístup k databázi, a nic by to
+neprozradilo. Proto se každá auditní událost zapisuje **také** jako jeden
+ověřitelný řádek na místa, která databáze neovládá:
 
-- **standard error** — the systemd journal (``journalctl -u mcprack | grep AUDIT``),
-  which you can ship off the host;
-- optionally a **file**: ``/var/log/mcprack/audit.log`` by default when that
-  directory is writable (``AUDIT_LOG_FILE=/other/path``, or ``off``), rotated by the
-  packaged logrotate rule.
+- **standardní chybový výstup** — journal systemd
+  (``journalctl -u mcprack | grep AUDIT``), který můžete odesílat mimo stroj;
+- volitelně **soubor**: ve výchozím stavu ``/var/log/mcprack/audit.log``, pokud je
+  adresář zapisovatelný (``AUDIT_LOG_FILE=/other/path`` nebo ``off``), rotovaný
+  pravidlem logrotate z balíčku.
 
-A line holds the row's id, the same fields as the row (never bodies or credentials)
-and a MAC (HMAC-SHA-256) keyed from ``SECRET_KEY``; ``SECRET_KEY_FALLBACKS`` keeps
-lines verifiable after a rotation. An event whose database row could not be
-written — database down, or sabotaged — is still logged, with ``"id": null``.
-``AUDIT_MIRROR_ENABLED=false`` switches the mirror off, ``AUDIT_MIRROR_STDERR=false``
-only the journal copy.
+Řádek obsahuje id záznamu, stejná pole jako záznam (nikdy těla ani přihlašovací
+údaje) a MAC (HMAC-SHA-256) s klíčem odvozeným ze ``SECRET_KEY``;
+``SECRET_KEY_FALLBACKS`` zachovává ověřitelnost řádků po rotaci. Událost, jejíž
+řádek v databázi nešlo zapsat — databáze nedostupná nebo sabotovaná — se přesto
+zaloguje s ``"id": null``. ``AUDIT_MIRROR_ENABLED=false`` vypne zrcadlo,
+``AUDIT_MIRROR_STDERR=false`` jen kopii do journalu.
 
-Verifying
----------
+Ověření
+-------
 
 .. code-block:: bash
 
@@ -31,43 +31,43 @@ Verifying
    :header-rows: 1
    :widths: 25 75
 
-   * - Report
-     - Meaning
+   * - Hlášení
+     - Význam
    * - ``DELETED``
-     - A line with no row: the row was removed
+     - Řádek logu bez záznamu: záznam byl odstraněn
    * - ``ALTERED``
-     - A row that differs from its line (the fields are named); a user or server
-       reference that became empty because the user or server was deleted is not
-       reported
+     - Záznam, který se liší od svého řádku (pole jsou vyjmenována); odkaz na
+       uživatele nebo server, který se vyprázdnil jejich smazáním, se nehlásí
    * - ``TAMPERED LOG``
-     - A line whose MAC is wrong: the log was edited (or ``SECRET_KEY`` changed
-       without ``SECRET_KEY_FALLBACKS``)
+     - Řádek s chybným MAC: log byl upraven (nebo se změnil ``SECRET_KEY`` bez
+       ``SECRET_KEY_FALLBACKS``)
    * - ``REUSED ID``
-     - Two different events carry one id: a row was deleted and the next event
-       was given its id
+     - Dvě různé události mají stejné id: záznam byl smazán a jeho id dostala
+       další událost
    * - ``warning: ... no line in the log``
-     - A row nobody logged: inserted, or written while the mirror was off
-       (a failure with ``--strict``)
+     - Záznam, který nikdo nezalogoval: byl vložen, nebo zapsán při vypnutém
+       zrcadle (s ``--strict`` je to chyba)
 
-Exit status 1 for the first four, 2 if there is no log to check. Lines older than
-``AUDIT_RETENTION_DAYS`` are not checked, because ``audit-archive`` legitimately
-removes those rows. After *restoring a database backup* new events reuse ids the
-backup lost, so ``REUSED ID`` is expected: rotate the log when you restore and
-verify the new one.
+Návratový kód je 1 pro první čtyři případy a 2, není-li žádný log ke kontrole.
+Řádky starší než ``AUDIT_RETENTION_DAYS`` se nekontrolují, protože
+``audit-archive`` tyto záznamy odstraňuje oprávněně. Po *obnovení zálohy
+databáze* dostávají nové události id, o která záloha přišla, takže ``REUSED ID``
+je očekávané: při obnově log zrotujte a ověřujte už nový.
 
-What it proves
+Co to dokazuje
 --------------
 
-It is tamper **evidence**, not prevention, and it only means something if the
-attacker cannot also rewrite the log. Ship the journal off the host
-(``systemd-journal-upload``, rsyslog ``imjournal``) or make the file append-only
-(``chattr +a``). Run ``audit-verify`` from cron and alert on a non-zero exit.
+Jde o **důkaz** manipulace, ne o ochranu před ní, a má smysl jen tehdy, když
+útočník nemůže přepsat i log. Journal odesílejte mimo stroj
+(``systemd-journal-upload``, rsyslog ``imjournal``) nebo soubor nastavte jen pro
+přidávání (``chattr +a``). Spouštějte ``audit-verify`` z cronu a upozorňujte na
+nenulový návratový kód.
 
-How the file is opened
-----------------------
+Jak se soubor otevírá
+---------------------
 
-The log directory belongs to the service user while the command line tool may run
-as root, so the file is opened without following symbolic links, must be a plain
-file with a single hard link, is never a FIFO, and its owner and mode are set only
-on a file just created (root hands it to the directory's owner). An existing file
-is never ``chown``-ed or ``chmod``-ed.
+Adresář s logem patří uživateli služby, zatímco nástroj pro příkazový řádek může
+běžet jako root, proto se soubor otevírá bez následování symbolických odkazů,
+musí být obyčejným souborem s jediným pevným odkazem, nikdy FIFO, a vlastníka a
+práva mu nastavuje jen při jeho vytvoření (root ho předá vlastníkovi adresáře).
+Existujícímu souboru se ``chown`` ani ``chmod`` nikdy nedělá.

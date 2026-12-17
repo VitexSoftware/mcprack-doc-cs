@@ -1,30 +1,31 @@
-Kontrolní seznam pro internetově přístupný výrobek
-==================================================
+Kontrolní seznam pro instanci přístupnou z internetu
+====================================================
 
-1. **Tajné klíče.** Silné ``SECRET_KEY`` (služba odmítá slabé);
-   ``PUBLIC_BASE_URL`` nastaveno (také omezuje přijímané ``Host``);
-   ``GUNICORN_BIND`` left on ``127.0.0.1``.
-2. **TLS reverse proxy** with a dead-end default virtual host, forwarded headers
-   removed and size limits — the sample below.
-3. **Restrict the admin plane.** ``/admin`` and ``/api/v1/admin`` can register
-   servers, i.e. run commands. Limit them by address or client certificate.
-4. **Grant servers explicitly** (``STRICT_SERVER_PERMISSIONS`` is on by default) and
-   prefer OAuth or short-lived proxy tokens (``PROXY_TOKEN_MAX_AGE_SECONDS``).
-5. **Two-factor authentication** for administrators (the default); review API
-   tokens created before it existed.
-6. **Overview** s ``ALLOWED_COMMAND_DIRS`` (nemá dosáhnout mcprack); a s pravým e-mailem resetováním hesla.
-7. Ukázkový apache virtual host
-8. Kopírujte ``/usr/share/doc/mcprack/apache-mcprack.conf`` do
-9. **Audit mirror shipped off the host**, and ``mcprack audit-verify`` from cron.
-10. **Verify** with ``curl -H 'Host: x.invalid' https://<server>/login`` (it must
-    not reach mcprack) and with a real password-reset e-mail.
+1. **Tajemství.** Silný ``SECRET_KEY`` (se slabým se služba nespustí); nastavený
+   ``PUBLIC_BASE_URL`` (omezuje také přijímanou hlavičku ``Host``);
+   ``GUNICORN_BIND`` ponechaný na ``127.0.0.1``.
+2. **Reverzní proxy s TLS** se slepým výchozím virtual hostem, odstraňováním
+   předávacích hlaviček a limity velikosti — ukázka níže.
+3. **Omezte správu.** ``/admin`` a ``/api/v1/admin`` umí registrovat servery,
+   tedy spouštět příkazy. Omezte je podle adresy nebo klientským certifikátem.
+4. **Servery povolujte výslovně** (``STRICT_SERVER_PERMISSIONS`` je ve výchozím
+   stavu zapnuto) a dávejte přednost OAuth nebo krátkodobým proxy tokenům
+   (``PROXY_TOKEN_MAX_AGE_SECONDS``).
+5. **Dvoufaktorové ověření** administrátorů (výchozí); zkontrolujte API tokeny
+   vytvořené před jeho zavedením.
+6. **Politika příkazů**: zvažte ``ALLOWED_COMMAND_DIRS``.
+7. **Filtr odchozího provozu** uživatele ``mcprack`` (:doc:`policies`).
+8. **fail2ban** nad přístupovým logem Apache.
+9. **Zrcadlo auditu odesílané mimo stroj** a ``mcprack audit-verify`` z cronu.
+10. **Ověřte** pomocí ``curl -H 'Host: x.invalid' https://<server>/login``
+    (požadavek se nesmí dostat k mcpracku) a skutečným e-mailem pro obnovu hesla.
 
-fail2ban
---------
+Ukázkový virtual host pro Apache
+--------------------------------
 
-Neúspěšná autentizace odpovídá 200 (opět formulář) nebo 429, úspěšná 302:
-Demo instance
-``DEMO_USERNAME`` (s ``DEMO_PASSWORD`` a ``DEMO_PASSWORD``) předplní formulář pro sdílený účet. Všechny trasy, které registrují server, mění účty nebo hesla nebo přesouvají tajné klíče, jsou odmítnuty, včetně prostřednictvím REST API, přepisují jen deklarované názvy, a dvoukrokové autentizace a nová ověření se nepožadují. Nikdy jej nepoužívejte s reálnými daty.
+Zkopírujte ``/usr/share/doc/mcprack/apache-mcprack.conf`` do
+``/etc/apache2/sites-available/mcprack.conf``, upravte jména a cesty
+k certifikátům a potom:
 
 .. code-block:: bash
 
@@ -32,7 +33,7 @@ Demo instance
    sudo a2ensite mcprack
    sudo systemctl reload apache2
 
-The essentials:
+To podstatné:
 
 .. code-block:: apache
 
@@ -79,15 +80,16 @@ The essentials:
        Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
    </VirtualHost>
 
-Allow at least 60 seconds of read timeout for the proxy, and do not let an nginx
-in front buffer ``text/event-stream`` answers (mcprack sets ``X-Accel-Buffering:
-no``). If the proxy runs on a different host, change ``GUNICORN_BIND`` and restrict
-the port to that host (:doc:`../howto/change-listen-address`).
+Pro proxy povolte časový limit čtení alespoň 60 sekund a nedovolte předřazenému
+nginx bufferovat odpovědi ``text/event-stream`` (mcprack posílá
+``X-Accel-Buffering: no``). Běží-li proxy na jiném stroji, změňte
+``GUNICORN_BIND`` a omezte port jen na tento stroj
+(:doc:`../howto/change-listen-address`).
 
 fail2ban
 --------
 
-A failed sign-in answers 200 (the form again) or 429, a good one 302:
+Neúspěšné přihlášení odpoví 200 (znovu formulář) nebo 429, úspěšné 302:
 
 .. code-block:: ini
 
@@ -104,11 +106,11 @@ A failed sign-in answers 200 (the form again) or 429, a good one 302:
    findtime = 10m
    bantime  = 1h
 
-Public demo instances
+Veřejné demo instance
 ---------------------
 
-``DEMO_MODE=true`` (with ``DEMO_USERNAME`` and ``DEMO_PASSWORD``) pre-fills the
-sign-in form for a shared account. All routes that register servers, change
-accounts or passwords or move secrets are refused, including through the REST API,
-overrides accept only declared names, and two-factor authentication and fresh
-re-authentication are not asked for. Never use it with real data.
+``DEMO_MODE=true`` (s ``DEMO_USERNAME`` a ``DEMO_PASSWORD``) předvyplní
+přihlašovací formulář sdíleného účtu. Všechny cesty, které registrují servery,
+mění účty nebo hesla či přesouvají tajemství, se odmítají, a to i přes REST API;
+přepisování hodnot přijímá jen deklarované názvy a dvoufaktorové ověření ani nové
+ověření se nevyžaduje. Nikdy ho nepoužívejte se skutečnými daty.

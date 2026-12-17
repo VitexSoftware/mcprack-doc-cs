@@ -1,45 +1,47 @@
-MCP server pro správu **Snipe-IT**: assety, licence, uživatele, spotřebné materiály a přístroje. Dodatečný balíček: `mcprack-mcp-server-snipeit`. Binář: `/usr/bin/mcp-server-snipeit`.
-=======================================================================================================================================================================================
+mcp-server-snipeit
+==================
 
-An MCP server for **Snipe-IT** asset management: assets, licenses, users,
-consumables, accessories and related inventory. Companion package:
-``mcprack-mcp-server-snipeit``. Binary: ``/usr/bin/mcp-server-snipeit``.
+MCP server pro evidenci majetku **Snipe-IT**: majetek, licence, uživatelé,
+spotřební materiál, příslušenství a související inventář. Doprovodný balíček:
+``mcprack-mcp-server-snipeit``. Program: ``/usr/bin/mcp-server-snipeit``.
 
-sudo apt install mcprack-mcp-server-snipeit
-Konfigurace
+Fork projektu `jameshgordy/snipeit-mcp
+<https://github.com/jameshgordy/snipeit-mcp>`_ (MIT), upravený pro Debian a
+mcprack.
 
 .. code-block:: bash
 
    sudo apt install mcprack-mcp-server-snipeit
 
-Ponechte `MCP_TRANSPORT` na `stdio` při použití s mcprack. Variable `JUDGMENT_*` umožňují nástroje detekce duplikátů; používají se pouze v případě konfigurace.
----------------------------------------------------------------------------------------------------------------------------------------------------------------
+Konfigurace
+-----------
 
 .. list-table::
    :header-rows: 1
    :widths: 34 10 56
 
-   * - Variable
-     - Required
-     - Meaning
+   * - Proměnná
+     - Povinná
+     - Význam
    * - ``SNIPEIT_URL``
-     - yes
-     - Base URL of the Snipe-IT instance (``https://...``)
+     - ano
+     - Základní URL instance Snipe-IT (``https://...``)
    * - ``SNIPEIT_TOKEN``
-     - yes (stdio)
-     - Personal API token (secret store)
+     - ano (stdio)
+     - Osobní API token (úložiště tajemství)
    * - ``SNIPEIT_READ_ONLY``
-     - no
-     - ``true`` (companion default) refuses state-changing tools
+     - ne
+     - ``true`` (výchozí v doprovodném balíčku) odmítá nástroje, které mění
+       stav
    * - ``SNIPEIT_ALLOWED_TOOLS``
-     - no
-     - Optional comma-separated tool allowlist
+     - ne
+     - Volitelný seznam povolených nástrojů oddělených čárkou
 
-Leave ``MCP_TRANSPORT`` at ``stdio`` when used through mcprack. Optional
-judgment-backend variables (``JUDGMENT_*``) enable the duplicate-detection tools;
-they are unused unless configured.
+Při použití přes mcprack ponechte ``MCP_TRANSPORT`` na ``stdio``. Volitelné
+proměnné posuzovacího backendu (``JUDGMENT_*``) zapínají nástroje pro hledání
+duplicit; bez nastavení se nepoužívají.
 
-Registration:
+Registrace:
 
 .. code-block:: bash
 
@@ -49,10 +51,11 @@ Registration:
        --add-secret-key SNIPEIT_TOKEN --allow-user-override
    sudo mcprack secret set mcp-server-snipeit SNIPEIT_TOKEN
 
-Read-only behaviour: mutating tools stay off until ``SNIPEIT_READ_ONLY=false``.
+Režim jen pro čtení: měnící nástroje zůstávají vypnuté, dokud nenastavíte
+``SNIPEIT_READ_ONLY=false``.
 
-Tools
------
+Nástroje
+--------
 
-About 40 inventory tools covering assets, licenses, users and related records,
-plus two optional data-quality tools when a judgment backend is configured.
+Asi 40 nástrojů pro majetek, licence, uživatele a související záznamy a navíc dva
+volitelné nástroje pro kvalitu dat, je-li nastaven posuzovací backend.

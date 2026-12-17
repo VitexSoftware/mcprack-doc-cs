@@ -1,12 +1,12 @@
-Autentizace a relace
-====================
+Ověřování a relace
+==================
 
 Účty
 ----
 
-**Místní účty** fungují vždy. **LDAP / Active Directory** je volitelný (``LDAP_ENABLED=true``): každý účet, který opravňuje řadič, je vytvořen na svém prvním přihlášení, bez přístupu k serveru, dokud jej neudělujete (viz :doc:`../concepts/access-control`).
-Použijte ``ldaps://`` nebo ``LDAP_STARTTLS=true``; certifikát řadiče je ověřován (``LDAP_CA_FILE``, ``LDAP_TLS_VALIDATE``). Plánováno je, že bude fungovat i `ldap://`, ale bude varován v protokolu: hesla k řadiči by překonaly síť v zkratce.
-``ldap://`` omezuje přihlašování pouze členům jedné skupiny (kontrola prostřednictvím ``LDAP_REQUIRED_GROUP``).
+**Lokální účty** fungují vždy. **LDAP / Active Directory** je volitelné
+(``LDAP_ENABLED=true``): každý účet, který adresář ověří, vznikne při prvním
+přihlášení a nemá přístup k žádnému serveru, dokud ho neudělíte (viz
 :doc:`../concepts/access-control`).
 
 .. code-block:: bash
@@ -21,70 +21,70 @@ Použijte ``ldaps://`` nebo ``LDAP_STARTTLS=true``; certifikát řadiče je ově
    LDAP_BIND_PASSWORD=...
    LDAP_REQUIRED_GROUP=CN=mcprack-users,OU=Groups,DC=example,DC=com
 
-- Use ``ldaps://`` or ``LDAP_STARTTLS=true``; the directory certificate is verified
-  (``LDAP_CA_FILE``, ``LDAP_TLS_VALIDATE``). Plain ``ldap://`` still works and is
-  flagged in the log: directory passwords would cross the network in clear text.
-- ``LDAP_REQUIRED_GROUP`` restricts sign-in to members of one group (checked
-  through ``memberOf``).
+- Používejte ``ldaps://`` nebo ``LDAP_STARTTLS=true``; certifikát adresáře se
+  ověřuje (``LDAP_CA_FILE``, ``LDAP_TLS_VALIDATE``). Nešifrované ``ldap://``
+  funguje dál, ale v logu se na něj upozorňuje: hesla z adresáře by šla po síti
+  v čitelné podobě.
+- ``LDAP_REQUIRED_GROUP`` omezí přihlášení na členy jedné skupiny (kontroluje se
+  přes ``memberOf``).
 
-pro **každý účet** pro všechny adresy (``LOGIN_MAX_FAILURES``, 50),
--------------------------------------------------------------------
+Hesla
+-----
 
-pro **každou adresu** (``PASSWORD_MIN_LENGTH``, 30),
-v rámci ``LOGIN_IP_MAX_FAILURES`` (900). Zamčený klíč čeká
-``LOGIN_FAILURE_WINDOW_SECONDS`` (30), zdvojnává se po každé další změně počtu až do
-``LOGIN_LOCK_BASE_SECONDS`` (3600). Odpověď je ``LOGIN_LOCK_MAX_SECONDS`` s ``429``. Pokus o přihlášení je počítán *před* ověřením hesla, a zámek přivázaný k neznámé adrese blokuje jen její vlastní adresu, ne skutečného vlastníka. Téže omezení se vztahují ke kontrole dvoufaktorových kódů, potvrzení hesla a každé jiné kontroly hesla. Heslo, které uživatel zadá, nikdy není zapisováno do záznamu událostí (často se jedná o heslo vložené do špatného políčka). V režimu DEMO se vztahuje pouze adresový počítadlo.
+Nově nastavovaná hesla musí mít alespoň ``PASSWORD_MIN_LENGTH`` (12) znaků a
+nesmí být prázdná, běžně používaná, jednoduchou posloupností ani založená na
+uživatelském jménu. Pravidlo platí všude, kde se heslo nastavuje: ve webovém
+formuláři, REST API, CLI, při založení prvního administrátora i při obnově hesla.
+Stávající hesla se nemění.
 
-Nástroj pro přesměrování by měl přidat vlastní omezení (např. fail2ban na protokol Apache; gunicorn vidí jen ``Retry-After``).
-------------------------------------------------------------------------------------------------------------------------------
+Omezování přihlášení
+--------------------
+
+Neúspěšná přihlášení se počítají v databázi, takže limity platí napříč všemi
+pracovními procesy a přežijí restart:
+
+- na **účet a adresu** (``LOGIN_MAX_FAILURES``, 5),
+- na **účet** ze všech adres (``LOGIN_ACCOUNT_MAX_FAILURES``, 50),
+- na **adresu** (``LOGIN_IP_MAX_FAILURES``, 30),
+
+v okně ``LOGIN_FAILURE_WINDOW_SECONDS`` (900). Zablokovaný klíč čeká
+``LOGIN_LOCK_BASE_SECONDS`` (30), pokaždé dvojnásobek až do
+``LOGIN_LOCK_MAX_SECONDS`` (3600). Odpovědí je ``429`` s ``Retry-After``. Pokus
+se započítá *dřív*, než se heslo zkontroluje, a neúspěchy cizího člověka zablokují
+jen jeho vlastní adresu, ne skutečného majitele účtu. Stejná počítadla platí pro
+kódy dvoufaktorového ověření, opětovné potvrzení hesla a každou další kontrolu
+hesla. Zadané uživatelské jméno se do auditu nikdy nezapisuje (často je to heslo
+vložené do špatného pole). V ``DEMO_MODE`` platí jen počítadlo na adresu.
+
+Reverzní proxy by měla přidat vlastní limit (například fail2ban nad logem
+Apache; gunicorn vidí jen ``127.0.0.1``).
 
 Relace
-Klíč relace je ``DEMO_MODE``, ``127.0.0.1`` a ``HttpOnly`` a trvá ``Secure`` (8 hodin). Nese verzi session accountu; změna verze končí veškeré relace tohoto účtu na serveru. To se děje při: odhlášení z nabídky (POST ukončuje **všechny** relace účtu; zjednodušený POST `/logout` ukončí pouze tuto relaci prohlížeče), změně hesla, deaktivaci účtu, zrušení jeho tokenů, přepnutí dvoufaktorové autentizace nebo bez. Nová relace vznikne při každém přihlášení; nic co návštěvník vložil do staré relace přežije, kromě jazyka.
+------
 
-- Obnova hesla
-- S nakonfigurovanou ``SameSite=Lax`` přijme *Obnovit hesla* e-mailový odkaz platný do ``SESSION_LIFETIME_SECONDS`` (1 hodina). Odkaz je sestaven z ``GET /logout`` (nikdy nikoli z adresy požadavku), obsahuje kryptografický odtisk aktuálního hesla tak, aby fungoval jednou, a odpovídá, zda je adresa existující. Reset nebyl navržen tak, aby obešel dvoufaktorovou autentizaci.
-- Hostitele a proxy
+Cookie relace je ``HttpOnly``, ``Secure`` a ``SameSite=Lax`` a platí
+``SESSION_LIFETIME_SECONDS`` (8 hodin). Nese *verzi relací* účtu; změnou verze
+skončí všechny relace daného účtu na serveru. Děje se to při: odhlášení z menu
+(POST ukončí **všechny** relace účtu; prosté ``GET /logout`` jen tento
+prohlížeč), změně hesla, zablokování účtu, zneplatnění jeho tokenů a zapnutí či
+vypnutí dvoufaktorového ověření. Při každém přihlášení vzniká nová relace; nic,
+co do staré vložil návštěvník, nepřežije kromě jazyka.
 
-within ``LOGIN_FAILURE_WINDOW_SECONDS`` (900). A locked key waits
-``LOGIN_LOCK_BASE_SECONDS`` (30), doubling each time up to
-``LOGIN_LOCK_MAX_SECONDS`` (3600). The answer is ``429`` with ``Retry-After``. An
-attempt is counted *before* the password is checked, and a stranger's failures lock
-only their own address, not the real owner. The same counters apply to
-two-factor codes, password re-confirmation and every other check of a password.
-The typed user name is never written to the audit trail (it is often a password
-pasted into the wrong box). In ``DEMO_MODE`` only the address counter applies.
+Obnova hesla
+------------
 
-A reverse proxy should add its own limit (for example fail2ban on the Apache log;
-gunicorn only ever sees ``127.0.0.1``).
+Je-li nastaven ``SMTP_HOST``, funkce *Forgot password* pošle e-mailem odkaz
+platný ``PASSWORD_RESET_MAX_AGE_SECONDS`` (1 hodina). Odkaz se sestavuje
+z ``PUBLIC_BASE_URL`` (nikdy z hlavičky ``Host`` požadavku), token obsahuje otisk
+současného hesla, takže funguje jen jednou, a odpověď neprozradí, zda adresa
+existuje. Obnova hesla **neobchází** dvoufaktorové ověření.
 
-Sessions
---------
-
-The session cookie is ``HttpOnly``, ``Secure`` and ``SameSite=Lax`` and lasts
-``SESSION_LIFETIME_SECONDS`` (8 hours). It carries the account's *session version*;
-changing the version ends every session of that account on the server. That
-happens on: logout from the menu (a POST ends **all** sessions of the account; a
-plain ``GET /logout`` ends only this browser), a password change, disabling the
-account, revoking its tokens, switching two-factor authentication on or off. A
-fresh session is created at every sign-in; nothing a visitor put in the old one
-survives except the language.
-
-Password reset
---------------
-
-With ``SMTP_HOST`` configured, *Forgot password* e-mails a link valid for
-``PASSWORD_RESET_MAX_AGE_SECONDS`` (1 hour). The link is built from
-``PUBLIC_BASE_URL`` (never from the request's ``Host``), the token holds a
-fingerprint of the current password so it works once, and the answer does not
-reveal whether the address exists. A reset does **not** bypass two-factor
-authentication.
-
-Hosts and proxies
+Hostitelé a proxy
 -----------------
 
-Set ``PUBLIC_BASE_URL``. mcprack then accepts only that host (add more with
-``TRUSTED_HOSTS``), and answers an unknown ``Host`` with a plain ``400``.
-gunicorn listens on ``127.0.0.1`` and mcprack trusts exactly **one** proxy hop for
-``X-Forwarded-For/-Proto/-Host/-Prefix``; the sample vhost removes any such header
-a client sends. A forwarded prefix that is not a plain path (``//evil.example``)
-is dropped.
+Nastavte ``PUBLIC_BASE_URL``. mcprack pak přijímá jen tohoto hostitele (další
+přidáte přes ``TRUSTED_HOSTS``) a na neznámý ``Host`` odpoví prostým ``400``.
+gunicorn naslouchá na ``127.0.0.1`` a mcprack důvěřuje přesně **jednomu** kroku
+proxy pro ``X-Forwarded-For/-Proto/-Host/-Prefix``; ukázkový virtual host
+všechny takové hlavičky poslané klientem odstraňuje. Předaný prefix, který není
+obyčejnou cestou (``//evil.example``), se zahodí.

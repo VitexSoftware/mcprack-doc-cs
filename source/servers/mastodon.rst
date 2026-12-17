@@ -1,74 +1,76 @@
-MCP-server pro sociální síť **Mastodon**
-========================================
+mcp-server-mastodon
+===================
 
-MCP-server pro sít **Mastodon**. Doprovodný balíček:
-``mcprack-mcp-server-mastodon`` Binary: ``/usr/bin/mcp-server-mastodon`` (``mastodon-mcp`` je alias)
-Konfigurace
+MCP server pro sociální síť **Mastodon**. Doprovodný balíček:
+``mcprack-mcp-server-mastodon``. Program: ``/usr/bin/mcp-server-mastodon``
+(``mastodon-mcp`` je alias).
 
 .. code-block:: bash
 
    sudo apt install mcprack-mcp-server-mastodon
 
-Configuration
--------------
+Konfigurace
+-----------
 
 .. list-table::
    :header-rows: 1
    :widths: 30 12 14 44
 
-   * - Variable
-     - Required
-     - Default
-     - Meaning
+   * - Proměnná
+     - Povinná
+     - Výchozí
+     - Význam
    * - ``MASTODON_INSTANCE``
-     - yes
+     - ano
      -
-     - Instance URL (``https://mastodon.social`` or just ``mastodon.social``)
+     - URL instance (``https://mastodon.social`` nebo jen ``mastodon.social``)
    * - ``MASTODON_ACCESS_TOKEN``
-     - yes
+     - ano
      -
-     - OAuth access token of the account
+     - Přístupový token OAuth účtu
    * - ``READ_ONLY``
-     - no
+     - ne
      - ``true``
-     - Disables all write operations
+     - Vypíná všechny zápisové operace
    * - ``MASTODON_MCP_TRANSPORT``
-     - no
+     - ne
      - ``stdio``
-     - ``stdio`` or ``streamable-http``; under mcprack it is ``stdio``
+     - ``stdio`` nebo ``streamable-http``; pod mcprackem je to ``stdio``
 
-Nástroje
-- Skupina
-Příklady
+``MASTODON_ACCESS_TOKEN`` ponechte v úložišti tajemství. Povolte uživatelům ho
+přepsat, aby lidé publikovali sami za sebe; se sdíleným účtem jdou všechny
+příspěvky z jednoho profilu.
 
 .. code-block:: bash
 
    sudo mcprack secret set mcp-server-mastodon MASTODON_ACCESS_TOKEN
 
-Tools
------
+Nástroje
+--------
 
 .. list-table::
    :header-rows: 1
    :widths: 28 72
 
-   * - Group
-     - Examples
-   * - Timelines
-     - ``timeline_home``, ``timeline_local``, ``timeline_public``, ``timeline_hashtag``
-   * - Statuses
+   * - Skupina
+     - Příklady
+   * - Časové osy
+     - ``timeline_home``, ``timeline_local``, ``timeline_public``,
+       ``timeline_hashtag``
+   * - Příspěvky
      - ``status_get``, ``status_context``, ``status_post``, ``status_delete``,
-       ``status_favourite``, ``status_reblog``, ``status_bookmark`` and their inverses
-   * - Accounts and social graph
+       ``status_favourite``, ``status_reblog``, ``status_bookmark`` a jejich
+       opačné akce
+   * - Účty a vazby mezi nimi
      - ``account_get``, ``account_search``, ``account_follow``, ``account_block``,
        ``account_mute``, ``account_relationships``, ``account_update``
-   * - Notifications, lists, search
+   * - Oznámení, seznamy, hledání
      - ``notifications_get``, ``notifications_clear``, ``list_create``,
        ``list_accounts_add``, ``search``
-   * - Discovery
+   * - Objevování
      - ``trending_tags``, ``trending_statuses``, ``trending_links``, ``directory``
-   * - Media and polls
+   * - Média a ankety
      - ``media_post``, ``poll_vote``
 
-Everything that changes something (posting, following, deleting, updating the
-profile) is refused while ``READ_ONLY`` is ``true``.
+Vše, co něco mění (publikování, sledování, mazání, úprava profilu), se odmítá,
+dokud je ``READ_ONLY`` nastaveno na ``true``.

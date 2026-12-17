@@ -1,39 +1,44 @@
-MCP server pro **Microsoft 365** přes Graph API: pošta, kalendář a úkoly zadané úkoly (vyšplhují: `Softeria/ms-365-mcp-server`). Binář si zachovává své původní jméno. Doprovodný balíček: `mcprack-mcp-server-ms-365`. Binář: `/usr/bin/ms-365-mcp-server`.
-============================================================================================================================================================================================================================================================
+mcp-server-ms-365
+=================
 
-An MCP server for **Microsoft 365** through the Graph API: mail, calendar and to-do tasks (upstream: ``Softeria/ms-365-mcp-server``). The binary keeps its upstream name. Companion package: ``mcprack-mcp-server-ms-365``. Binary: ``/usr/bin/ms-365-mcp-server``.
+MCP server pro **Microsoft 365** přes Graph API: pošta, kalendář a úkoly
+(původní projekt: ``Softeria/ms-365-mcp-server``). Program si ponechává původní
+název. Doprovodný balíček: ``mcprack-mcp-server-ms-365``. Program:
+``/usr/bin/ms-365-mcp-server``.
 
 .. code-block:: bash
 
    sudo apt install mcprack-mcp-server-ms-365
 
-sudo apt install mcprack-mcp-server-ms-365
-------------------------------------------
+Konfigurace
+-----------
 
 .. list-table::
    :header-rows: 1
    :widths: 34 10 56
 
-   * - Variable
-     - Required
-     - Meaning
+   * - Proměnná
+     - Povinná
+     - Význam
    * - ``MS365_MCP_CLIENT_ID``
-     - no
-     - Client ID of your own Azure app registration; without it the default upstream app is used
+     - ne
+     - ID klienta vlastní registrace aplikace v Azure; bez něj se použije
+       výchozí aplikace původního projektu
    * - ``MS365_MCP_TENANT_ID``
-     - no
-     - Tenant ID for your own app registration
+     - ne
+     - ID tenanta pro vlastní registraci aplikace
    * - ``MS365_MCP_CLIENT_SECRET``
-     - no
-     - Client secret of your own app registration (secret store)
+     - ne
+     - Tajemství klienta vlastní registrace (úložiště tajemství)
    * - ``MS365_MCP_CLOUD_TYPE``
-     - no
-     - Microsoft cloud environment
+     - ne
+     - Cloudové prostředí Microsoftu
    * - ``READ_ONLY``
-     - no
-     - Read-only is the default; ``READ_ONLY=false`` (or ``--no-read-only``) enables write tools
+     - ne
+     - Výchozí je režim jen pro čtení; ``READ_ONLY=false`` (nebo
+       ``--no-read-only``) zapne zápisové nástroje
 
-Registration:
+Registrace:
 
 .. code-block:: bash
 
@@ -41,11 +46,13 @@ Registration:
    sudo mcprack server edit mcp-server-ms-365 --add-secret-key <SECRET_VARIABLE>
    sudo mcprack secret set mcp-server-ms-365 <SECRET_VARIABLE>
 
-Replace ``<SECRET_VARIABLE>`` with each secret variable from the table.
+``<SECRET_VARIABLE>`` nahraďte postupně každou tajnou proměnnou z tabulky.
 
-Read-only behaviour: Read-only is the upstream default. Many more ``MS365_MCP_*`` variables exist; see the upstream README.
+Režim jen pro čtení: je výchozím nastavením původního projektu. Existuje mnoho
+dalších proměnných ``MS365_MCP_*``; viz README původního projektu.
 
-Tools
------
+Nástroje
+--------
 
-- Mail, calendar and to-do task tools over Microsoft Graph; write tools stay hidden until read-only mode is turned off.
+- Nástroje pro poštu, kalendář a úkoly přes Microsoft Graph; zápisové zůstávají
+  skryté, dokud režim jen pro čtení nevypnete.

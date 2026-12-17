@@ -1,61 +1,64 @@
-Bezpečnostní přehled
-====================
+Přehled zabezpečení
+===================
 
-Mcprack stojí mezi klienty umělého inteligence a systémy, které drží skutečné údaje, a běží jiné lidské programy. Tato kapitola popisuje, co se s tím týká a co musíte nakonfigurovat.
-Model rizika
-- Kdo
+mcprack stojí mezi AI klienty a systémy, které drží skutečné přihlašovací údaje,
+a spouští cizí programy. Tato kapitola popisuje, co s tím dělá a co musíte
+nastavit vy.
 
-Co mcprack provádí
-------------------
+Model hrozeb
+------------
 
 .. list-table::
    :header-rows: 1
    :widths: 28 72
 
-   * - Who
-     - What mcprack does
-   * - The internet
-     - TLS in front, a default-deny virtual host, secure cookies, CSRF protection,
-       login throttling, strict host checking (``PUBLIC_BASE_URL``)
-   * - A user with a password
-     - Per-user permissions, per-user processes, scrubbed environment,
-       credentials resolved server-side, overrides limited by policy
-   * - A stolen session or password
-     - Two-factor authentication, server-side session revocation, password and
-       code re-confirmed before dangerous actions
-   * - A compromised administrator
-     - Command and URL policies, audit entries that name the command, an
-       HMAC-signed audit mirror outside the database
-   * - A malicious or broken MCP server
-     - Allowlisted request/response headers, size limits, no access to mcprack's
-       own secrets, classified start-up failures
+   * - Kdo
+     - Co mcprack dělá
+   * - Internet
+     - Předřazené TLS, virtual host s výchozím zákazem, zabezpečené cookies,
+       ochrana proti CSRF, omezování přihlášení, přísná kontrola hostitele
+       (``PUBLIC_BASE_URL``)
+   * - Uživatel s heslem
+     - Oprávnění po uživatelích, procesy po uživatelích, vyčištěné prostředí,
+       přihlašovací údaje dohledávané na serveru, přepisování hodnot omezené
+       politikou
+   * - Ukradená relace nebo heslo
+     - Dvoufaktorové ověření, zneplatnění relací na straně serveru, nové
+       potvrzení hesla a kódu před nebezpečnými akcemi
+   * - Kompromitovaný administrátor
+     - Politiky příkazů a URL, auditní záznamy uvádějící příkaz, zrcadlo auditu
+       podepsané HMAC mimo databázi
+   * - Škodlivý nebo rozbitý MCP server
+     - Seznam povolených hlaviček požadavků a odpovědí, limity velikosti, žádný
+       přístup k vlastním tajemstvím mcpracku, zatříděná selhání při startu
 
-What it does not do
--------------------
+Co nedělá
+---------
 
-- TOTP, kódy pro obnovení, kdo musí je mít, jak se jich vytvořit
-  it beyond the systemd unit and a scrubbed environment: there is no separate user
-  or container per server. Install only servers you trust.
-- The loopback ports of the per-user ``fastmcp`` processes are predictable and not
-  authenticated; do not run untrusted local users on the mcprack host.
-- The audit mirror makes tampering *visible*; it does not prevent it
+- MCP server je program běžící pod uživatelem služby. mcprack ho neizoluje nad
+  rámec jednotky systemd a vyčištěného prostředí: servery nemají vlastního
+  uživatele ani kontejner. Instalujte jen servery, kterým důvěřujete.
+- Loopback porty procesů ``fastmcp`` jednotlivých uživatelů jsou předvídatelné a
+  bez ověřování; na stroji s mcprackem nepouštějte nedůvěryhodné lokální
+  uživatele.
+- Zrcadlo auditu manipulaci *zviditelní*, ale nezabrání jí
   (:doc:`audit-mirror`).
 
-Where to go
------------
+Kam dál
+-------
 
 .. list-table::
    :widths: 30 70
 
    * - :doc:`authentication`
-     - Local accounts, LDAP, sessions, login throttling, password reset
+     - Lokální účty, LDAP, relace, omezování přihlášení, obnova hesla
    * - :doc:`two-factor`
-     - TOTP, recovery codes, who must have it, how to recover
+     - TOTP, záložní kódy, kdo ho musí mít, jak obnovit přístup
    * - :doc:`reauthentication`
-     - The password again before dangerous actions
+     - Nové zadání hesla před nebezpečnými akcemi
    * - :doc:`policies`
-     - Command location, URL destinations, overrides, installer
+     - Umístění příkazů, cíle URL, přepisované hodnoty, instalátor
    * - :doc:`audit-mirror`
-     - ``flask audit-verify`` and shipping the log
+     - ``flask audit-verify`` a odesílání logu jinam
    * - :doc:`internet-checklist`
-     - The list to go through before exposing an instance
+     - Seznam, který projít před vystavením instance do internetu

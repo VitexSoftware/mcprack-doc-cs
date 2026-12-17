@@ -1,16 +1,16 @@
-What is mcprack?
-================
+Co je mcprack?
+==============
 
-The problem
------------
+Problém
+-------
 
-Giving an AI client access to an MCP server normally means installing the server
-on every workstation, putting its credentials into a JSON file and keeping both up
-to date. That scales badly and leaks secrets into files that get copied, committed
-and backed up.
+Zpřístupnit AI klientovi MCP server obvykle znamená nainstalovat server na každou
+pracovní stanici, zapsat jeho přihlašovací údaje do JSON souboru a obojí udržovat
+aktuální. To se špatně škáluje a tajemství unikají do souborů, které se kopírují,
+commitují a zálohují.
 
-How mcprack solves it
----------------------
+Jak to mcprack řeší
+-------------------
 
 .. code-block:: text
 
@@ -23,36 +23,37 @@ How mcprack solves it
            └─ server has a URL     → relay to that backend
                                      (credentials injected on the server)
 
-1. An administrator **registers** MCP servers (a local command, or a network URL)
-   and stores their credentials once.
-2. A user **selects** the servers they are allowed to use and **downloads or
-   syncs** the generated configuration.
-3. The client sends every request to mcprack, which authenticates the caller,
-   starts or reaches the backend and forwards the request.
+1. Administrátor **zaregistruje** MCP servery (lokální příkaz nebo síťovou URL)
+   a jednou uloží jejich přihlašovací údaje.
+2. Uživatel si **vybere** servery, které smí používat, a vygenerovanou
+   konfiguraci si **stáhne nebo synchronizuje**.
+3. Klient posílá každý požadavek na mcprack, který ověří volajícího, spustí nebo
+   osloví backend a požadavek předá.
 
-Who uses what
--------------
+Kdo co používá
+--------------
 
 .. list-table::
    :header-rows: 1
    :widths: 20 80
 
    * - Role
-     - Typical tasks
-   * - Administrator
-     - Register servers, store credentials, grant access, apply templates, read
-       the audit trail, run ``mcprack`` CLI commands
-   * - User
-     - Choose servers, set personal credential overrides, create API tokens,
-       download or sync the client configuration
-   * - Operator
-     - Install the package, configure ``/etc/mcprack/env``, put a reverse proxy in
-       front, monitor the service
+     - Typické úkoly
+   * - Administrátor
+     - Registruje servery, ukládá přihlašovací údaje, uděluje přístup, používá
+       šablony, čte auditní záznam, spouští příkazy CLI ``mcprack``
+   * - Uživatel
+     - Vybírá servery, nastavuje vlastní přihlašovací údaje, vytváří API tokeny,
+       stahuje nebo synchronizuje konfiguraci klienta
+   * - Provozovatel
+     - Instaluje balíček, nastavuje ``/etc/mcprack/env``, předřazuje reverzní
+       proxy, dohlíží na službu
 
-What mcprack is not
--------------------
+Čím mcprack není
+----------------
 
-- It does not implement MCP servers; it hosts and relays them. Servers that ship
-  a mcprack *companion package* register themselves — see :doc:`servers/index`.
-- It is not an identity provider. It authenticates against local accounts or LDAP
-  / Active Directory, and issues OAuth tokens only for MCP clients.
+- Neimplementuje MCP servery; hostuje je a zprostředkovává přístup k nim. Servery,
+  které mají *doprovodný balíček* pro mcprack, se zaregistrují samy — viz
+  :doc:`servers/index`.
+- Není poskytovatelem identity. Ověřuje proti lokálním účtům nebo LDAP / Active
+  Directory a tokeny OAuth vydává jen pro MCP klienty.

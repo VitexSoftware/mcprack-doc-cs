@@ -1,42 +1,45 @@
-MCP server pro Zabbix
-=====================
+mcp-server-zabbix
+=================
 
-Správce MCP, který poskytuje **celý přístup k rozhraní Zabbix API prostřednictvím tří nástrojů** (verze 6.0+; zdrojový kód: ``mpeirone/zabbix-mcp-server``). Doprovodná balíček: ``mcprack-mcp-server-zabbix``. Spuštění: ``/usr/bin/mcp-server-zabbix``.
+MCP server, který dává **úplný přístup k Zabbix API přes tři nástroje** (Zabbix
+6.0+; původní projekt: ``mpeirone/zabbix-mcp-server``). Doprovodný balíček:
+``mcprack-mcp-server-zabbix``. Program: ``/usr/bin/mcp-server-zabbix``.
 
 .. code-block:: bash
 
    sudo apt install mcprack-mcp-server-zabbix
 
-Configuration
--------------
+Konfigurace
+-----------
 
 .. list-table::
    :header-rows: 1
    :widths: 34 10 56
 
-   * - Variable
-     - Required
-     - Meaning
+   * - Proměnná
+     - Povinná
+     - Význam
    * - ``ZABBIX_URL``
-     - yes
-     - Zabbix server URL
+     - ano
+     - URL serveru Zabbix
    * - ``ZABBIX_TOKEN``
-     - yes
-     - API token (secret store); or ``ZABBIX_USER`` + ``ZABBIX_PASSWORD``
+     - ano
+     - API token (úložiště tajemství); případně ``ZABBIX_USER`` +
+       ``ZABBIX_PASSWORD``
    * - ``READ_ONLY``
-     - no
-     - ``true`` by default; ``false`` allows write API methods
+     - ne
+     - Ve výchozím stavu ``true``; ``false`` povolí zápisové metody API
    * - ``VERIFY_SSL``
-     - no
-     - Verify certificates (default ``true``)
+     - ne
+     - Ověřovat certifikáty (výchozí ``true``)
    * - ``ZABBIX_API_WHITELIST, ZABBIX_API_BLACKLIST``
-     - no
-     - Regex lists of allowed and blocked API methods
+     - ne
+     - Seznamy regulárních výrazů povolených a zakázaných metod API
    * - ``ZABBIX_API_TIMEOUT``
-     - no
-     - Seconds (default ``30``)
+     - ne
+     - Sekundy (výchozí ``30``)
 
-Registration:
+Registrace:
 
 .. code-block:: bash
 
@@ -44,11 +47,12 @@ Registration:
    sudo mcprack server edit mcp-server-zabbix --add-secret-key <SECRET_VARIABLE>
    sudo mcprack secret set mcp-server-zabbix <SECRET_VARIABLE>
 
-Replace ``<SECRET_VARIABLE>`` with each secret variable from the table.
+``<SECRET_VARIABLE>`` nahraďte postupně každou tajnou proměnnou z tabulky.
 
-Read-only behaviour: Read-only by default (``READ_ONLY=true``).
+Režim jen pro čtení: ve výchozím stavu zapnutý (``READ_ONLY=true``).
 
-Tools
------
+Nástroje
+--------
 
-- ``zabbix_api`` (call any API method), ``zabbix_api_list``, ``zabbix_api_docs``.
+- ``zabbix_api`` (volá libovolnou metodu API), ``zabbix_api_list``,
+  ``zabbix_api_docs``.

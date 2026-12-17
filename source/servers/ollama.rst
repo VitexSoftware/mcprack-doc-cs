@@ -1,44 +1,46 @@
 mcp-server-ollama
 =================
 
-An MCP server that exposes local **Ollama** models as tools: list/show/ps, chat,
-generate, embeddings, pull/delete, and an opt-in code-execution tool. Companion
-package: ``mcprack-mcp-server-ollama``. Binary: ``/usr/bin/mcp-server-ollama``.
+MCP server, který zpřístupňuje místní modely **Ollama** jako nástroje:
+list/show/ps, chat, generování, embeddingy, pull/delete a volitelně zapínaný
+nástroj pro spouštění kódu. Doprovodný balíček: ``mcprack-mcp-server-ollama``.
+Program: ``/usr/bin/mcp-server-ollama``.
 
-Packaged fork of `pblagoje/mcp-ollama-python
+Zabalený fork projektu `pblagoje/mcp-ollama-python
 <https://github.com/pblagoje/mcp-ollama-python>`_.
 
 .. code-block:: bash
 
    sudo apt install mcprack-mcp-server-ollama
 
-Configuration
--------------
+Konfigurace
+-----------
 
 .. list-table::
    :header-rows: 1
    :widths: 34 10 56
 
-   * - Variable
-     - Required
-     - Meaning
+   * - Proměnná
+     - Povinná
+     - Význam
    * - ``OLLAMA_HOST``
-     - no
-     - Ollama URL (default ``http://localhost:11434``)
+     - ne
+     - URL Ollamy (výchozí ``http://localhost:11434``)
    * - ``OLLAMA_API_KEY``
-     - no
-     - API key for a remote or cloud Ollama endpoint (secret store)
+     - ne
+     - API klíč pro vzdálený nebo cloudový endpoint Ollamy (úložiště
+       tajemství)
    * - ``OLLAMA_READ_ONLY``
-     - no
-     - ``true`` (companion default) hides pull, delete and execute
+     - ne
+     - ``true`` (výchozí v doprovodném balíčku) skryje pull, delete a execute
    * - ``OLLAMA_EXECUTE_ENABLED``
-     - no
-     - Opt-in for the code-execution tool
+     - ne
+     - Výslovné zapnutí nástroje pro spouštění kódu
    * - ``OLLAMA_ALLOW_REMOTE_HOST``
-     - no
-     - Allow ``OLLAMA_HOST`` to point off-loopback
+     - ne
+     - Povolit, aby ``OLLAMA_HOST`` mířil mimo loopback
 
-Registration:
+Registrace:
 
 .. code-block:: bash
 
@@ -46,11 +48,11 @@ Registration:
    sudo mcprack server edit mcp-server-ollama \
        --set-env OLLAMA_HOST=http://127.0.0.1:11434
 
-Read-only behaviour: companion sets ``OLLAMA_READ_ONLY=true``.
+Režim jen pro čtení: doprovodný balíček nastavuje ``OLLAMA_READ_ONLY=true``.
 
-Tools
------
+Nástroje
+--------
 
-Model listing, chat, generate and embeddings stay available in read-only mode;
-pull, delete and execute require turning read-only off (and enabling execute
-explicitly for that tool).
+Výpis modelů, chat, generování a embeddingy zůstávají v režimu jen pro čtení
+dostupné; pull, delete a execute vyžadují jeho vypnutí (a u execute ještě výslovné
+zapnutí tohoto nástroje).

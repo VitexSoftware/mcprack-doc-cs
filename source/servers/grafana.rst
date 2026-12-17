@@ -1,47 +1,47 @@
-MCP server pro **Grafana**: dashboards, datasources, dotazy na Prometheus/Loki,
-===============================================================================
+mcp-server-grafana
+==================
 
-pravidla upozornění, události a anotace. Doprovodné balíčky:
-``mcprack-mcp-server-grafana``. Binář: ``/usr/bin/mcp-server-grafana``.
-Balíček s otevřenou licencí Apache-2.0 vytvořený na základě `grafana/mcp-grafana <https://github.com/grafana/mcp-grafana>`_.
+MCP server pro **Grafanu**: dashboardy, datové zdroje, dotazy do Prometheus
+a Loki, pravidla upozornění, incidenty a anotace. Doprovodný balíček:
+``mcprack-mcp-server-grafana``. Program: ``/usr/bin/mcp-server-grafana``.
 
-sudo apt install mcprack-mcp-server-grafana
-Konfigurace
+Zabalený fork projektu `grafana/mcp-grafana
+<https://github.com/grafana/mcp-grafana>`_ (Apache-2.0).
 
 .. code-block:: bash
 
    sudo apt install mcprack-mcp-server-grafana
 
-Registrace:
+Konfigurace
 -----------
 
 .. list-table::
    :header-rows: 1
    :widths: 34 10 56
 
-   * - Variable
-     - Required
-     - Meaning
+   * - Proměnná
+     - Povinná
+     - Význam
    * - ``GRAFANA_URL``
-     - yes
-     - Grafana instance URL (default ``http://localhost:3000``)
+     - ano
+     - URL instance Grafany (výchozí ``http://localhost:3000``)
    * - ``GRAFANA_SERVICE_ACCOUNT_TOKEN``
-     - recommended
-     - Service account token (secret store)
+     - doporučená
+     - Token servisního účtu (úložiště tajemství)
    * - ``GRAFANA_USERNAME`` / ``GRAFANA_PASSWORD``
-     - no
-     - Basic-auth alternative to the token
+     - ne
+     - Základní ověření jako náhrada tokenu
    * - ``GRAFANA_ORG_ID``
-     - no
-     - Organization ID for multi-org instances
+     - ne
+     - ID organizace u instancí s více organizacemi
    * - ``GRAFANA_READ_ONLY``
-     - no
-     - ``true`` (companion default) starts with ``--disable-write``
+     - ne
+     - ``true`` (výchozí v doprovodném balíčku) spouští s ``--disable-write``
    * - ``GRAFANA_USAGE_STATS``
-     - no
-     - Debian launcher defaults to ``disabled``
+     - ne
+     - Spouštěč v Debianu má výchozí ``disabled``
 
-Registration:
+Registrace:
 
 .. code-block:: bash
 
@@ -51,11 +51,12 @@ Registration:
        --add-secret-key GRAFANA_SERVICE_ACCOUNT_TOKEN
    sudo mcprack secret set mcp-server-grafana GRAFANA_SERVICE_ACCOUNT_TOKEN
 
-Read-only behaviour: write tools stay off until ``GRAFANA_READ_ONLY=false``.
+Režim jen pro čtení: zápisové nástroje zůstávají vypnuté, dokud nenastavíte
+``GRAFANA_READ_ONLY=false``.
 
-Tools
------
+Nástroje
+--------
 
-Dashboards, panel queries, alerting, incidents and annotations. Exact counts
-depend on which upstream tool groups you enable; the packaged launcher keeps
-writes disabled by default.
+Dashboardy, dotazy panelů, upozorňování, incidenty a anotace. Přesný počet závisí
+na tom, které skupiny nástrojů z původního projektu zapnete; zabalený spouštěč má
+zápisy ve výchozím stavu vypnuté.

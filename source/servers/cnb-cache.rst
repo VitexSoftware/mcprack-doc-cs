@@ -1,37 +1,37 @@
-MCP server pro výměnní kurzy, konverze a historii České národní banky
-=====================================================================
+mcp-server-cnb-cache
+====================
 
-z instance `cnb-cache <https://github.com/Spoje-NET/CNB-Cache>`_ . Souběžný balíček: ``mcprack-mcp-server-cnb-cache``. Binární: ``/usr/bin/mcp-server-cnb-cache``.
-Všechny nástroje jsou pouze pro čtení.
-Konfigurace
+MCP server pro kurzy **České národní banky**, převody měn a historii z instance
+`cnb-cache <https://github.com/Spoje-NET/CNB-Cache>`_. Doprovodný balíček:
+``mcprack-mcp-server-cnb-cache``. Program: ``/usr/bin/mcp-server-cnb-cache``.
 
-- Proměnná
+Všechny nástroje jsou jen pro čtení.
 
 .. code-block:: bash
 
    sudo apt install mcprack-mcp-server-cnb-cache
 
-Nutná
------
+Konfigurace
+-----------
 
 .. list-table::
    :header-rows: 1
    :widths: 34 10 56
 
-   * - Variable
-     - Required
-     - Meaning
+   * - Proměnná
+     - Povinná
+     - Význam
    * - ``CNB_CACHE_URL``
-     - yes
-     - Base URL of the cnb-cache web interface
+     - ano
+     - Základní URL webového rozhraní cnb-cache
    * - ``CNB_CACHE_TIMEOUT``
-     - no
-     - Request timeout in seconds
+     - ne
+     - Časový limit požadavku v sekundách
    * - ``CNB_CACHE_READ_ONLY``
-     - no
-     - Accepted for uniformity; all tools are already read-only
+     - ne
+     - Přijímá se kvůli jednotnosti; všechny nástroje už jen čtou
 
-Vyhledávání kurzu výměnného převodu a historických řad pro konfigurovaný instance cnb-cache.
+Registrace:
 
 .. code-block:: bash
 
@@ -39,8 +39,7 @@ Vyhledávání kurzu výměnného převodu a historických řad pro konfigurovan
    sudo mcprack server edit mcp-server-cnb-cache \
        --set-env CNB_CACHE_URL=https://cnb-cache.example.com
 
-Tools
------
+Nástroje
+--------
 
-Exchange-rate lookup, currency conversion and historical series against the
-configured cnb-cache instance.
+Vyhledání kurzu, převod měn a historické řady z nastavené instance cnb-cache.

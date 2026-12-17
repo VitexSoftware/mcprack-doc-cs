@@ -1,44 +1,45 @@
 mcp-server-ipex
 ===============
 
-Služba MCP pro B2B API VoIP/mobile IPEX: zákazníci, čísla, volání a faktury. Doprovodný balíček: ``mcprack-mcp-server-ipex``. Binární: ``/usr/bin/mcp-server-ipex``.
-Konfigurace
-- Proměnná
+MCP server pro **IPEX** B2B API pro VoIP a mobilní služby: zákazníci, čísla,
+hovory a faktury. Doprovodný balíček: ``mcprack-mcp-server-ipex``. Program:
+``/usr/bin/mcp-server-ipex``.
 
 .. code-block:: bash
 
    sudo apt install mcprack-mcp-server-ipex
 
-Požadovaná
-----------
+Konfigurace
+-----------
 
 .. list-table::
    :header-rows: 1
    :widths: 34 10 56
 
-   * - Variable
-     - Required
-     - Meaning
+   * - Proměnná
+     - Povinná
+     - Význam
    * - ``IPEX_LOGIN``
-     - yes
-     - REST API user name
+     - ano
+     - Uživatelské jméno k REST API
    * - ``IPEX_PASSWORD``
-     - yes
-     - REST API password (secret store)
+     - ano
+     - Heslo k REST API (úložiště tajemství)
    * - ``IPEX_URL``
-     - no
-     - API base URL
+     - ne
+     - Základní URL API
    * - ``IPEX_VERIFY_SSL``
-     - no
-     - Verify the server TLS certificate
+     - ne
+     - Ověřovat TLS certifikát serveru
    * - ``IPEX_READ_ONLY``
-     - no
-     - ``true`` (companion default) hides credit, SMS and customer updates
+     - ne
+     - ``true`` (výchozí v doprovodném balíčku) skryje úpravy kreditu, SMS a
+       zákazníků
    * - ``IPEX_MAX_RESPONSE_CHARS``
-     - no
-     - Truncate long tool answers
+     - ne
+     - Zkracování dlouhých odpovědí nástrojů
 
-Nástroje
+Registrace:
 
 .. code-block:: bash
 
@@ -48,10 +49,11 @@ Nástroje
        --add-secret-key IPEX_PASSWORD --allow-user-override
    sudo mcprack secret set mcp-server-ipex IPEX_PASSWORD
 
-Dotazovací nástroje pro zákazníka, číslo, volání a fakturu; nástroje pro úpravy (kredity, SMS, aktualizace zákazníků) vyžadují zrušení chování čtení pouze.
+Režim jen pro čtení: měnící nástroje zůstávají vypnuté, dokud nenastavíte
+``IPEX_READ_ONLY=false``.
 
-Tools
------
+Nástroje
+--------
 
-Customer, number, call and invoice queries; write tools (credit, SMS, customer
-updates) require turning read-only off.
+Dotazy na zákazníky, čísla, hovory a faktury; zápisové nástroje (kredit, SMS,
+úpravy zákazníků) vyžadují vypnutí režimu jen pro čtení.

@@ -1,7 +1,9 @@
-MCP server pro vaši **Patreon** databázi prostřednictvím stdio. Kompanijní balíček: `mcprack-mcp-server-patreon`. Binář: `/usr/bin/mcp-server-patreon`.
-=======================================================================================================================================================
+mcp-server-patreon
+==================
 
-...
+MCP server pro data vašeho účtu tvůrce na **Patreonu** přes stdio. Doprovodný
+balíček: ``mcprack-mcp-server-patreon``. Program:
+``/usr/bin/mcp-server-patreon``.
 
 .. code-block:: bash
 
@@ -14,14 +16,14 @@ Konfigurace
    :header-rows: 1
    :widths: 34 10 56
 
-   * - Variable
-     - Required
-     - Meaning
+   * - Proměnná
+     - Povinná
+     - Význam
    * - ``PATREON_ACCESS_TOKEN``
-     - yes
-     - Creator access token (secret store)
+     - ano
+     - Přístupový token tvůrce (úložiště tajemství)
 
-Registration:
+Registrace:
 
 .. code-block:: bash
 
@@ -29,11 +31,12 @@ Registration:
    sudo mcprack server edit mcp-server-patreon --add-secret-key <SECRET_VARIABLE>
    sudo mcprack secret set mcp-server-patreon <SECRET_VARIABLE>
 
-Replace ``<SECRET_VARIABLE>`` with each secret variable from the table.
+``<SECRET_VARIABLE>`` nahraďte postupně každou tajnou proměnnou z tabulky.
 
-Read-only behaviour: All tools only read data; there is no write switch.
+Režim jen pro čtení: všechny nástroje data jen čtou; přepínač zápisu neexistuje.
 
-Tools
------
+Nástroje
+--------
 
-- ``fetch_identity``, ``fetch_campaigns``, ``fetch_campaign``, ``fetch_members``, ``fetch_posts``, ``fetch_post`` and further read tools.
+- ``fetch_identity``, ``fetch_campaigns``, ``fetch_campaign``, ``fetch_members``,
+  ``fetch_posts``, ``fetch_post`` a další čtecí nástroje.

@@ -1,42 +1,44 @@
 mcp-server-raynet
 =================
 
-Služba MCP pro REST API Raynet CRM: obchodní případy, společnosti, lidé, vedení a aktivity. 32 nástrojů pro čtení a 27 nástrojů pro zápis. Doprovodný balíček: ``mcprack-mcp-server-raynet``. Binární: ``/usr/bin/mcp-server-raynet``.
+MCP server pro REST API **Raynet CRM**: obchodní případy, firmy, osoby, leady a
+aktivity. 32 čtecích a 27 zápisových nástrojů. Doprovodný balíček:
+``mcprack-mcp-server-raynet``. Program: ``/usr/bin/mcp-server-raynet``.
 
 .. code-block:: bash
 
    sudo apt install mcprack-mcp-server-raynet
 
-Configuration
--------------
+Konfigurace
+-----------
 
 .. list-table::
    :header-rows: 1
    :widths: 34 10 56
 
-   * - Variable
-     - Required
-     - Meaning
+   * - Proměnná
+     - Povinná
+     - Význam
    * - ``RAYNET_API_TOKEN``
-     - yes
-     - Bearer token (secret store)
+     - ano
+     - Bearer token (úložiště tajemství)
    * - ``RAYNET_BASE_URL``
-     - no
-     - API base URL (default ``https://app.raynet.cz/api/v2/``)
+     - ne
+     - Základní URL API (výchozí ``https://app.raynet.cz/api/v2/``)
    * - ``RAYNET_WRITE_ENABLED``
-     - no
-     - ``false`` by default; ``true`` exposes the 27 write tools
+     - ne
+     - Ve výchozím stavu ``false``; ``true`` zpřístupní 27 zápisových nástrojů
    * - ``RAYNET_CACHE_TTL``
-     - no
-     - Seconds to cache value lists (default ``300``)
+     - ne
+     - Kolik sekund ukládat číselníky do mezipaměti (výchozí ``300``)
    * - ``RAYNET_MAX_CONCURRENCY``
-     - no
-     - Concurrent requests (default ``3``, capped at 3)
+     - ne
+     - Počet souběžných požadavků (výchozí ``3``, nejvýše 3)
    * - ``RAYNET_DATE_FORMAT``
-     - no
-     - ``native`` or ``iso8601``
+     - ne
+     - ``native`` nebo ``iso8601``
 
-Registration:
+Registrace:
 
 .. code-block:: bash
 
@@ -44,11 +46,12 @@ Registration:
    sudo mcprack server edit mcp-server-raynet --add-secret-key <SECRET_VARIABLE>
    sudo mcprack secret set mcp-server-raynet <SECRET_VARIABLE>
 
-Replace ``<SECRET_VARIABLE>`` with each secret variable from the table.
+``<SECRET_VARIABLE>`` nahraďte postupně každou tajnou proměnnou z tabulky.
 
-Read-only behaviour: Read-only until ``RAYNET_WRITE_ENABLED=true``; the companion sets ``false``.
+Režim jen pro čtení: platí, dokud nenastavíte ``RAYNET_WRITE_ENABLED=true``;
+doprovodný balíček nastavuje ``false``.
 
-Tools
------
+Nástroje
+--------
 
-- Read: 32 tools. Write (need ``RAYNET_WRITE_ENABLED=true``): 27 tools.
+- Čtení: 32 nástrojů. Zápis (vyžaduje ``RAYNET_WRITE_ENABLED=true``): 27 nástrojů.

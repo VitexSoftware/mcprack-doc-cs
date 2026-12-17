@@ -1,18 +1,18 @@
-Monitorování
-============
+Monitoring
+==========
 
 Zabbix
 ------
 
-``/health`` (neautentizovaný) zpracovává pouze to, že aplikace a její databáze jsou
-spuštěny. Chcete-li předejít selhání MCP serveru před uživateli, ``GET /health/servers`` provádí skutečný MCP handshake (``initialize`` a ``tools/list``) pro každý povolený server a vrátí jeden záznam (``ok``, ``tools``, ``latency_ms``, ``error``). Zadný backend, který spustil selhání, zpraví ``ok: false``, aniž by samotný relé odpovídal 200.
-Zapnete ho v ``initialize`` (endpoint odpovídá ``tools/list`` při nezadaném tokenu):
-Probes běží jako ``MONITORING_USER_ID`` (pravidelné přihlašovací údaje a přepsaní se vztahují k tomuto uživateli). Server, který potřebuje konfiguraci, kterou tento uživatel chybí, je zpracován jako ``{"pending": true}`` a není upozorněn. Výsledky pocházejí z pozadavku v pozadavcích, nikoli zvnějšku požadavku, takže první volání po restartu vrátí ``/usr/share/doc/mcprack/zabbix/template_mcprack.yaml``.
-Balíček poskytuje šablonu Zabbix 7.4 v
-``{$MCPRACK.URL}``: **MCPrack prostřednictvím HTTP** (stav, automatická detekce serveru, status, nástroje, latence a poslední chyba, spouští triggers pro staré zprávy a nepřístupný bod; nastavte ``{$MCPRACK.MONITOR_TOKEN}`` a sekretní macrom ``Require ip`` na hostiteli) a **MCPrack prostřednictvím Zabbix agenta** (stav jednotky systemd a expirační datum certifikátu TLS; Zabbix agent 2).
+``/health`` (bez ověření) hlásí jen to, že aplikace a její databáze běží. Chcete-li
+rozbitý MCP server odhalit dřív než uživatelé, ``GET /health/servers`` provede
+proti každému zapnutému serveru skutečný MCP handshake (``initialize`` a
+``tools/list``) a vrátí pro každý jednu položku (``ok``, ``tools``,
+``latency_ms``, ``error``). Backend, který spadl při startu, hlásí
+``ok: false``, i když samotné relé stále odpovídá 200.
 
-Omezte bod v obráceném proxy (viz komentovaný blok ``OTEL_ENABLED=true`` v ukázkovém vhostu, :doc:`../security/internet-checklist`).
-OpenTelemetry
+Zapněte ho v ``/etc/mcprack/env`` (dokud není token nastaven, endpoint odpovídá
+``404``):
 
 .. code-block:: bash
 
@@ -22,32 +22,35 @@ OpenTelemetry
 
    curl -H "Authorization: Bearer $MONITORING_TOKEN" https://mcprack.example.com/health/servers
 
-Nastavte ``OTEL_EXPORTER_OTLP_ENDPOINT`` a ``OTEL_SERVICE_NAME``. mcprack zpracovává relayované volání, začátek proxy a generování konfigurace. ``OTEL_EXPORTER_OTLP_PROTOCOL``, ``OTEL_TRACES_SAMPLER`` a ``OTEL_TRACE_UI_URL_TEMPLATE`` jsou opravňující; ``request_id`` vytváří odkaz na vaši UI záznamů záznamů. Záznam auditů se koreluje s výsledkem auditů.
-Záznamy
-Auditní zrcadlo je v deníku (``grep AUDIT``) a v
-``/var/log/mcprack/audit.log``: :doc:`../security/audit-mirror`.
-``{"pending": true}``.
+Sondy běží jako ``MONITORING_USER_ID`` (platí přihlašovací údaje a přepsané
+hodnoty tohoto uživatele). Server, který potřebuje konfiguraci, kterou tento
+uživatel nemá, se hlásí jako ``ok: null, error: "unconfigured"`` a neupozorňuje
+se na něj. Výsledky pocházejí z obnovování na pozadí, nikdy nevznikají během
+požadavku, takže první volání po restartu vrátí ``{"pending": true}``.
 
-The package ships a Zabbix 7.4 template in
+Balíček obsahuje šablonu pro Zabbix 7.4 v
 ``/usr/share/doc/mcprack/zabbix/template_mcprack.yaml``: **MCPrack by HTTP**
-(health, per-server discovery with status, tools, latency and last error, triggers
-for stale reports and a down endpoint; set ``{$MCPRACK.URL}`` and the secret macro
-``{$MCPRACK.MONITOR_TOKEN}`` on the host) and **MCPrack service by Zabbix agent**
-(systemd unit state and TLS certificate expiry; Zabbix agent 2).
+(stav aplikace, discovery jednotlivých serverů se stavem, nástroji, latencí a
+poslední chybou, triggery pro zastaralá hlášení a nedostupný endpoint; na
+hostiteli nastavte ``{$MCPRACK.URL}`` a tajné makro
+``{$MCPRACK.MONITOR_TOKEN}``) a **MCPrack service by Zabbix agent** (stav
+jednotky systemd a expirace TLS certifikátu; Zabbix agent 2).
 
-Restrict the endpoint at the reverse proxy (see the commented ``Require ip`` block
-in the sample vhost, :doc:`../security/internet-checklist`).
+Přístup k endpointu omezte na reverzní proxy (viz zakomentovaný blok
+``Require ip`` v ukázkovém virtual hostu,
+:doc:`../security/internet-checklist`).
 
 OpenTelemetry
 -------------
 
-Set ``OTEL_ENABLED=true`` and ``OTEL_EXPORTER_OTLP_ENDPOINT``. mcprack traces
-relayed calls, proxy starts and configuration generation. ``OTEL_SERVICE_NAME``,
-``OTEL_EXPORTER_OTLP_PROTOCOL`` and ``OTEL_TRACES_SAMPLER`` are honoured;
-``OTEL_TRACE_UI_URL_TEMPLATE`` makes the audit log link to your trace UI. The
-audit ``request_id`` correlates an audit entry with its trace.
+Nastavte ``OTEL_ENABLED=true`` a ``OTEL_EXPORTER_OTLP_ENDPOINT``. mcprack trasuje
+předávaná volání, spouštění proxy a generování konfigurací. Respektuje
+``OTEL_SERVICE_NAME``, ``OTEL_EXPORTER_OTLP_PROTOCOL`` a
+``OTEL_TRACES_SAMPLER``; ``OTEL_TRACE_UI_URL_TEMPLATE`` doplní do auditního
+záznamu odkaz do vašeho prohlížeče trasování. Auditní ``request_id`` propojuje
+auditní záznam s jeho trasou.
 
-Logs
+Logy
 ----
 
 .. code-block:: bash
@@ -55,5 +58,5 @@ Logs
    sudo journalctl -u mcprack -f
    sudo tail -f /var/log/mcprack/error.log
 
-The audit mirror is in the journal (``grep AUDIT``) and in
+Zrcadlo auditu najdete v journalu (``grep AUDIT``) a v
 ``/var/log/mcprack/audit.log``: :doc:`../security/audit-mirror`.

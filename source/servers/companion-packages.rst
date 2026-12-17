@@ -1,12 +1,12 @@
-Odkazová balíčky
-================
+Doprovodné balíčky
+==================
 
-Balíček odkazový je Debian balíček s názvem ``mcprack-mcp-server-<name>`` sestavený z téhož zdroje jako ``mcp-server-<name>``. Balíček neobsahuje žádné soubory. Jeho skripty pro správu se spojují s mcprack:
-from the same source as ``mcp-server-<name>``. It ships no files. Its maintainer
-scripts talk to mcprack:
+Doprovodný balíček je balíček Debianu s názvem ``mcprack-mcp-server-<name>``
+sestavený ze stejných zdrojů jako ``mcp-server-<name>``. Neobsahuje žádné
+soubory. Jeho instalační skripty komunikují s mcprackem:
 
-``prerm`` (na ``remove`` a ``deconfigure``)
-   Deregistruje ho:
+``postinst``
+   Zaregistruje server v místním katalogu jako uživatel ``mcprack``:
 
    .. code-block:: bash
 
@@ -17,64 +17,68 @@ scripts talk to mcprack:
           --category debian \
           --enabled
 
-Obě skripty nic neudělají - úspěšně - v případě, že na hostitelském počítači mcprack není nainstalován, takže odkazový balíček nikdy nezablokuje instalaci nebo odinstalaci počítače, na kterém běží mcprack.
-Závislosti
+``prerm`` (při ``remove`` a ``deconfigure``)
+   Registraci zruší:
 
    .. code-block:: bash
 
       mcprack server delete mcp-server-<name> --yes
 
-Tato závislost verze zřetězuje sestavení a aktualizaci pár společně. Všechny odkazové balíčky v této dokumentaci vyžadují mcprack 1.6.0 nebo novější a sdílejí s ním svou verzi.
-Co získáte, a co zvlášť děláte
-- **Automaticky**
+Není-li na stroji mcprack nainstalován, obě úspěšně neudělají nic, takže
+doprovodný balíček nikdy nezablokuje instalaci ani odebrání na stroji, kde
+mcprack neběží.
 
-**Ručně**
----------
+Závislosti
+----------
 
 .. code-block:: text
 
    Depends: mcprack (>= 1.6.0), mcp-server-<name> (= ${binary:Version})
 
-The exact-version dependency makes apt install and upgrade the pair together. All
-companions in this documentation require mcprack 1.6.0 or newer and share their
-version with the server.
+Závislost na přesné verzi zajistí, že apt instaluje a aktualizuje oba balíčky
+společně. Všechny doprovodné balíčky v této dokumentaci vyžadují mcprack 1.6.0
+nebo novější a mají stejnou verzi jako server.
 
-Udělení přístupu a povolení volby (:doc:`../howto/grant-access`)
-----------------------------------------------------------------
+Co dostanete a co ještě uděláte sami
+------------------------------------
 
 .. list-table::
    :widths: 50 50
 
-   * - **Automatic**
-     - **Manual**
-   * - A catalog entry named ``mcp-server-<name>``, category *debian*, enabled
-     - Set the server's credentials (:doc:`../concepts/credentials`)
-   * - Removal of the entry on uninstall
-     - Grant users access and let them select it (:doc:`../howto/grant-access`)
+   * - **Automaticky**
+     - **Ručně**
+   * - Položka v katalogu s názvem ``mcp-server-<name>``, kategorie *debian*,
+       zapnutá
+     - Nastavit přihlašovací údaje serveru (:doc:`../concepts/credentials`)
+   * - Odstranění položky při odinstalaci
+     - Udělit uživatelům přístup, aby si ji mohli vybrat
+       (:doc:`../howto/grant-access`)
    * -
-     - Check that it starts: ``sudo mcprack server test mcp-server-<name>``
+     - Ověřit, že se spustí: ``sudo mcprack server test mcp-server-<name>``
 
-If you change the entry by hand (extra ``--set-env`` values, another label) a later
-upgrade of the companion runs ``server create`` again, which updates the same
-entry; keep your credentials in the secret store, not in the registration.
+Pokud položku upravíte ručně (další hodnoty ``--set-env``, jiný popisek),
+pozdější aktualizace doprovodného balíčku spustí ``server create`` znovu a
+aktualizuje tutéž položku; přihlašovací údaje ukládejte do úložiště tajemství, ne
+do registrace.
 
-Skupiny těchto záznamů v katalogu
----------------------------------
+Volby příkazového řádku, které balíčky používají
+------------------------------------------------
 
 .. list-table::
    :header-rows: 1
    :widths: 30 70
 
-   * - Option
-     - Meaning
+   * - Volba
+     - Význam
    * - ``--transport stdio``
-     - The server speaks MCP over standard input/output; mcprack runs it per user
+     - Server mluví MCP přes standardní vstup a výstup; mcprack ho spouští pro
+       každého uživatele zvlášť
    * - ``--command``
-     - Absolute path of the installed binary
+     - Absolutní cesta k nainstalovanému programu
    * - ``--category debian``
-     - Groups these entries in the catalog
+     - Seskupuje tyto položky v katalogu
    * - ``--set-env KEY=VALUE``
-     - A non-secret environment value (needs mcprack 1.5.4 or newer)
+     - Netajná hodnota prostředí (vyžaduje mcprack 1.5.4 nebo novější)
 
-The command must also pass mcprack's command policy (:doc:`../security/policies`);
-``/usr/bin/...`` always does.
+Příkaz musí projít také politikou příkazů mcpracku (:doc:`../security/policies`);
+``/usr/bin/...`` projde vždy.

@@ -1,44 +1,45 @@
 mcp-server-abraflexi
 ====================
 
-Služba MCP pro ERP **AbraFlexi**, založená na FastMCP a ``python-abraflexi``.
-Kompilovaný balíček: ``mcprack-mcp-server-abraflexi``. Binary:
-``/usr/bin/mcp-server-abraflexi`` (``abraflexi-mcp`` je deprecovaný alias).
+MCP server pro ERP **AbraFlexi** postavený na FastMCP a ``python-abraflexi``.
+Doprovodný balíček: ``mcprack-mcp-server-abraflexi``. Program:
+``/usr/bin/mcp-server-abraflexi`` (``abraflexi-mcp`` je zastaralý alias).
 
 .. code-block:: bash
 
    sudo apt install mcprack-mcp-server-abraflexi
 
-One server instance is bound to **exactly one AbraFlexi company** for its whole
-lifetime. Call the ``server_info`` tool to see which company and URL a running
-server uses; the main record-fetching tools echo it back in a ``_context`` block.
-For several companies register several entries of the same server with different
-variables (:doc:`../howto/register-server`).
+Jedna instance serveru je po celou dobu běhu vázána na **právě jednu firmu
+v AbraFlexi**. Kterou firmu a URL běžící server používá, zjistíte nástrojem
+``server_info``; hlavní nástroje pro čtení záznamů je vracejí v bloku
+``_context``. Pro více firem zaregistrujte více položek téhož serveru s různými
+proměnnými (:doc:`../howto/register-server`).
 
-Uložte hodnoty zřetězených proměnných a heslo v tajné složce:
--------------------------------------------------------------
+Konfigurace
+-----------
 
 .. list-table::
    :header-rows: 1
    :widths: 30 70
 
-   * - Variable
-     - Meaning
+   * - Proměnná
+     - Význam
    * - ``ABRAFLEXI_URL``
-     - Base URL of the AbraFlexi server
+     - Základní URL serveru AbraFlexi
    * - ``ABRAFLEXI_COMPANY``
-     - Company (accounting unit) to work with
+     - Firma (účetní jednotka), se kterou se pracuje
    * - ``ABRAFLEXI_LOGIN``, ``ABRAFLEXI_PASSWORD``
-     - Credentials; ``ABRAFLEXI_AUTHSESSID`` can be used instead of a password
+     - Přihlašovací údaje; místo hesla lze použít ``ABRAFLEXI_AUTHSESSID``
    * - ``READ_ONLY``
-     - ``true`` by default; ``false`` allows create/update/delete tools
+     - Ve výchozím stavu ``true``; ``false`` povolí nástroje pro vytváření,
+       úpravy a mazání
    * - ``ABRAFLEXI_TIMEOUT``
-     - Request timeout
-   * - ``ABRAFLEXI_MCP_TRANSPORT`` and ``..._HOST``, ``..._PORT``
-     - Only for running the server stand-alone over streamable HTTP; mcprack
-       always uses ``stdio``
+     - Časový limit požadavku
+   * - ``ABRAFLEXI_MCP_TRANSPORT`` a ``..._HOST``, ``..._PORT``
+     - Jen pro samostatný běh serveru přes streamable HTTP; mcprack vždy používá
+       ``stdio``
 
-- Logika faktur
+Běžné hodnoty uveďte v registraci a heslo ponechte v úložišti tajemství:
 
 .. code-block:: bash
 
@@ -49,34 +50,37 @@ Uložte hodnoty zřetězených proměnných a heslo v tajné složce:
        --add-secret-key ABRAFLEXI_PASSWORD --allow-user-override
    sudo mcprack secret set mcp-server-abraflexi ABRAFLEXI_PASSWORD
 
-``invoice_issued_match_payment``, ``..._cash_payment``, ``..._deduct_advance``,
-       ``..._deduct_zdd``, ``..._link_zdd``, ``..._unlink_zdd``, ``..._overdue_days``,
+Povolte uživatelům přepsat ``ABRAFLEXI_LOGIN`` a ``ABRAFLEXI_PASSWORD``, aby
+každý pracoval pod vlastním účtem v AbraFlexi
+(:doc:`../concepts/access-control`).
 
-Tools
------
+Nástroje
+--------
 
 .. list-table::
    :header-rows: 1
    :widths: 28 72
 
-   * - Group
-     - Examples
-   * - Identity
+   * - Skupina
+     - Příklady
+   * - Identita
      - ``server_info``
-   * - Invoices
+   * - Faktury
      - ``invoice_issued_get/create/update/delete``, ``invoice_received_get/create``
-   * - Issued-invoice logic
+   * - Logika vydaných faktur
      - ``invoice_issued_match_payment``, ``..._cash_payment``, ``..._deduct_advance``,
        ``..._deduct_zdd``, ``..._link_zdd``, ``..._unlink_zdd``, ``..._overdue_days``,
        ``..._get_email``, ``..._get_recipients``
-   * - Contacts, products, banking
+   * - Kontakty, produkty, banka
      - ``contact_*``, ``product_*``, ``bank_transaction_get/create``
-   * - Generic evidence access
+   * - Obecný přístup k evidencím
      - ``evidence_list``, ``evidence_get``, ``evidence_create/update/delete``,
-       attachments, labels, reports, locking, mass update, batch insert/update
-   * - Change tracking and webhooks
-     - ``changes_enable/disable/get/status``, ``webhook_register/list/get/retry/unregister``
-   * - Company
-     - ``company_create`` (needs server-admin REST rights)
+       přílohy, štítky, sestavy, zamykání, hromadná úprava, dávkové vkládání a
+       úpravy
+   * - Sledování změn a webhooky
+     - ``changes_enable/disable/get/status``,
+       ``webhook_register/list/get/retry/unregister``
+   * - Firma
+     - ``company_create`` (vyžaduje práva správce serveru v REST)
 
-Writes are refused while ``READ_ONLY`` is ``true``.
+Dokud je ``READ_ONLY`` nastaveno na ``true``, zápisy se odmítají.

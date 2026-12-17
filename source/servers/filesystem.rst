@@ -1,46 +1,48 @@
-MCP-server-filesystém
+mcp-server-filesystem
 =====================
 
-An MCP server exposing Linux **filesystem** operations, built on FastMCP. Companion
-package: ``mcprack-mcp-server-filesystem``. Binary:
+MCP server zpřístupňující operace se **souborovým systémem** Linuxu, postavený na
+FastMCP. Doprovodný balíček: ``mcprack-mcp-server-filesystem``. Program:
 ``/usr/bin/mcp-server-filesystem``.
 
 .. code-block:: bash
 
    sudo apt install mcprack-mcp-server-filesystem
 
-sudo apt install mcprack-mcp-server-filesystem
-----------------------------------------------
+Konfigurace
+-----------
 
 .. list-table::
    :header-rows: 1
    :widths: 25 75
 
-   * - Variable
-     - Meaning
+   * - Proměnná
+     - Význam
    * - ``FS_ROOT``
-     - Directory every path is confined to (default: the working directory at
-       start-up). Paths are resolved against it and rejected if they escape it.
+     - Adresář, ve kterém musí ležet každá cesta (výchozí: pracovní adresář při
+       startu). Cesty se vyhodnocují vůči němu a odmítnou se, pokud z něj
+       unikají.
    * - ``FS_READONLY``
-     - ``true`` by default; ``false`` allows the mutating tools. Empty or unset is
-       read-only.
+     - Ve výchozím stavu ``true``; ``false`` povolí měnící nástroje. Prázdná nebo
+       nenastavená hodnota znamená jen čtení.
 
-sudo mcprack server test mcp-server-filesystem
-----------------------------------------------
+Nástroje
+--------
 
-- Read-only: ``list_dir``, ``read_file``, ``stat``, ``exists``, ``glob_search``.
-- Mutating (need ``FS_READONLY=false``): ``write_file``, ``mkdir``, ``delete``,
+- Jen čtení: ``list_dir``, ``read_file``, ``stat``, ``exists``, ``glob_search``.
+- Měnící (vyžadují ``FS_READONLY=false``): ``write_file``, ``mkdir``, ``delete``,
   ``move``, ``copy``.
 
 .. warning::
 
-   Under mcprack the server runs as the ``mcprack`` service user **on the mcprack
-   host**, so ``FS_ROOT`` is a directory of that host and the files are readable by
-   that user. Point ``FS_ROOT`` at a dedicated directory, never at ``/``, and keep
-   ``FS_READONLY=true`` unless users really need to write.
+   Pod mcprackem běží server jako uživatel služby ``mcprack`` **na stroji
+   s mcprackem**, takže ``FS_ROOT`` je adresář tohoto stroje a soubory musí být
+   pro tohoto uživatele čitelné. Nasměrujte ``FS_ROOT`` na vyhrazený adresář,
+   nikdy na ``/``, a ponechte ``FS_READONLY=true``, pokud uživatelé opravdu
+   nepotřebují zapisovat.
 
-Registering with a root directory
----------------------------------
+Registrace s kořenovým adresářem
+--------------------------------
 
 .. code-block:: bash
 

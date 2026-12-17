@@ -1,33 +1,36 @@
 mcp-server-invokeai
 ===================
 
-Služba MCP pro generování obrázků **InvokeAI**: text-to-image, image-to-image a upscaling pro místní instance InvokeAI. Doprovodný balíček: ``mcprack-mcp-server-invokeai``. Binary: ``/usr/bin/mcp-server-invokeai``.
+MCP server pro generování obrázků v **InvokeAI**: z textu, z obrázku a
+zvětšování proti místní instanci InvokeAI. Doprovodný balíček:
+``mcprack-mcp-server-invokeai``. Program: ``/usr/bin/mcp-server-invokeai``.
 
 .. code-block:: bash
 
    sudo apt install mcprack-mcp-server-invokeai
 
-Configuration
--------------
+Konfigurace
+-----------
 
 .. list-table::
    :header-rows: 1
    :widths: 34 10 56
 
-   * - Variable
-     - Required
-     - Meaning
+   * - Proměnná
+     - Povinná
+     - Význam
    * - ``INVOKEAI_BASE_URL``
-     - no
-     - InvokeAI REST API (default ``http://127.0.0.1:9090``)
+     - ne
+     - REST API InvokeAI (výchozí ``http://127.0.0.1:9090``)
    * - ``INVOKEAI_READ_ONLY``
-     - no
-     - ``true`` registers only the read-only tools
+     - ne
+     - ``true`` zaregistruje jen nástroje pro čtení
    * - ``INVOKEAI_UPLOAD_ROOT``
-     - no
-     - ``:``-separated directories from which ``img2img`` and ``upscale_image`` may read local files (default ``$HOME`` and the temp directory)
+     - ne
+     - Adresáře oddělené ``:``, ze kterých smí ``img2img`` a ``upscale_image``
+       číst místní soubory (výchozí ``$HOME`` a dočasný adresář)
 
-Registration:
+Registrace:
 
 .. code-block:: bash
 
@@ -35,12 +38,14 @@ Registration:
    sudo mcprack server edit mcp-server-invokeai --add-secret-key <SECRET_VARIABLE>
    sudo mcprack secret set mcp-server-invokeai <SECRET_VARIABLE>
 
-Replace ``<SECRET_VARIABLE>`` with each secret variable from the table.
+``<SECRET_VARIABLE>`` nahraďte postupně každou tajnou proměnnou z tabulky.
 
-Read-only behaviour: ``INVOKEAI_READ_ONLY=true`` hides all image-creating tools.
+Režim jen pro čtení: ``INVOKEAI_READ_ONLY=true`` skryje všechny nástroje, které
+vytvářejí obrázky.
 
-Tools
------
+Nástroje
+--------
 
-- Read-only: ``list_models``, ``get_queue_status``.
-- Creating (not idempotent): ``generate_image``, ``img2img``, ``upscale_image``.
+- Jen čtení: ``list_models``, ``get_queue_status``.
+- Vytvářející (nejsou idempotentní): ``generate_image``, ``img2img``,
+  ``upscale_image``.

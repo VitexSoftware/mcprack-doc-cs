@@ -1,7 +1,7 @@
-Troubleshooting
-===============
+Řešení potíží
+=============
 
-First steps
+První kroky
 -----------
 
 .. code-block:: bash
@@ -11,156 +11,159 @@ First steps
    sudo mcprack server test NAME --timeout 30
    sudo mcprack user config verify USER claude-code --base-url http://127.0.0.1:8912
 
-The last command probes mcprack without the reverse proxy. If it works and the same
-without ``--base-url`` does not, the problem is in the proxy or TLS.
+Poslední příkaz otestuje mcprack bez reverzní proxy. Pokud funguje, ale totéž bez
+``--base-url`` ne, je problém v proxy nebo v TLS.
 
-Without the mcprack tools, use :ref:`curl <verify-with-curl>`.
+Bez nástrojů mcpracku použijte :ref:`curl <verify-with-curl>`.
 
-The service does not start
---------------------------
+Služba se nespustí
+------------------
 
-``SECRET_KEY`` is missing, a placeholder, shorter than 32 characters or too
-uniform — the log says which. Generate one:
-``python3 -c "import secrets; print(secrets.token_hex(32))"``. For a rotation see
-:doc:`../howto/rotate-secret-key`.
+``SECRET_KEY`` chybí, je zástupný, kratší než 32 znaků nebo příliš jednotvárný —
+log řekne, co z toho. Vygenerujte nový:
+``python3 -c "import secrets; print(secrets.token_hex(32))"``. Výměnu klíče
+popisuje :doc:`../howto/rotate-secret-key`.
 
-Cannot sign in on plain HTTP
-----------------------------
+Nelze se přihlásit přes nešifrované HTTP
+----------------------------------------
 
-The session cookie is ``Secure`` by default and a browser does not send it back
-over ``http://``. Put TLS in front, or on a trusted intranet set
+Cookie relace je ve výchozím stavu ``Secure`` a prohlížeč ji přes ``http://``
+neposílá zpět. Předřaďte TLS, nebo v důvěryhodném intranetu nastavte
 ``SESSION_COOKIE_SECURE=false``.
 
-A client reports 401
---------------------
+Klient hlásí 401
+----------------
 
 .. list-table::
    :header-rows: 1
    :widths: 40 60
 
-   * - Situation
-     - Cause
-   * - Bearer URL (``/proxy/mcp/<id>``), no header
-     - Missing credential. Set ``MCPRACK_TOKEN`` where the client starts.
-   * - Bearer, token rejected
-     - The token needs the ``proxy:access`` scope and must not be expired or revoked
-   * - Path-token URL
-     - Token expired (``PROXY_TOKEN_MAX_AGE_SECONDS``), revoked, the user is
-       disabled, or the key was rotated without ``SECRET_KEY_FALLBACKS``
-   * - Claude Code shows the variable empty
-     - The variable must be exported in the environment Claude Code is started from
+   * - Situace
+     - Příčina
+   * - Bearer URL (``/proxy/mcp/<id>``) bez hlavičky
+     - Chybí přihlašovací údaj. Nastavte ``MCPRACK_TOKEN`` tam, kde se klient
+       spouští.
+   * - Bearer, token odmítnut
+     - Token potřebuje scope ``proxy:access`` a nesmí být vypršelý ani odvolaný
+   * - URL s tokenem v cestě
+     - Token vypršel (``PROXY_TOKEN_MAX_AGE_SECONDS``), byl odvolán, uživatel je
+       zablokován, nebo byl vyměněn klíč bez ``SECRET_KEY_FALLBACKS``
+   * - Claude Code ukazuje prázdnou proměnnou
+     - Proměnná musí být exportovaná v prostředí, ze kterého se Claude Code
+       spouští
 
 .. _troubleshooting-no-tools:
 
-A client is connected but shows no tools
-----------------------------------------
+Klient je připojen, ale neukazuje žádné nástroje
+------------------------------------------------
 
-The aggregate leaves out every server that fails or does not answer within
-10 seconds. If all of them fail, the answer is a valid, empty list. The aggregate
-process keeps no log of its own, so check the servers one by one:
+Agregát vynechá každý server, který selže nebo do 10 sekund neodpoví. Selžou-li
+všechny, odpovědí je platný prázdný seznam. Agregační proces si vlastní log
+nevede, proto zkontrolujte servery jeden po druhém:
 
-1. Check each server through its individual relay, and then directly:
+1. Ověřte každý server přes jeho samostatné relé a potom přímo:
 
    .. code-block:: bash
 
       sudo mcprack user config verify USER --server NAME
       sudo mcprack server test NAME --timeout 30
 
-2. If the servers work, repeat ``tools/list`` (:ref:`verify-with-curl`). Tools that
-   appear on a later attempt point to a cold start: a server may take longer to
-   start than the aggregate waits.
-3. Check that the mcprack host reaches its own public address. The aggregate
-   connects to the servers through relay URLs built from ``PUBLIC_BASE_URL``, so
-   DNS, hairpin NAT, a firewall or an untrusted certificate can break all of them:
+2. Pokud servery fungují, zopakujte ``tools/list`` (:ref:`verify-with-curl`).
+   Nástroje, které se objeví až při dalším pokusu, ukazují na studený start:
+   server může startovat déle, než agregát čeká.
+3. Zkontrolujte, že stroj s mcprackem dosáhne na vlastní veřejnou adresu. Agregát
+   se k serverům připojuje přes URL relé sestavené z ``PUBLIC_BASE_URL``, takže
+   DNS, hairpin NAT, firewall nebo nedůvěryhodný certifikát mohou rozbít všechny:
 
    .. code-block:: bash
 
       curl -sS -o /dev/null -w '%{http_code}\n' https://mcprack.example.com/login
 
-4. Check that the client signed in as the user you expect. Another account has
-   another selection of servers. (A user without any usable server gets ``403``,
-   not an empty list.)
-5. Reconnect the client after the repair; it may have kept the empty list.
+4. Ověřte, že se klient přihlásil jako očekávaný uživatel. Jiný účet má jiný
+   výběr serverů. (Uživatel bez jediného použitelného serveru dostane ``403``,
+   ne prázdný seznam.)
+5. Po opravě klienta připojte znovu; prázdný seznam si mohl ponechat.
 
-The caller's token is not forwarded to the servers
-(:doc:`../concepts/relay-and-tokens`).
+Token volajícího se serverům nepředává (:doc:`../concepts/relay-and-tokens`).
 
-A client reports 502 with a message
------------------------------------
+Klient hlásí 502 se zprávou
+---------------------------
 
-The message names the class of failure (:doc:`../concepts/architecture`). The
-administrator sees the log tail in the audit trail and *Admin → Proxy instances*.
+Zpráva uvádí třídu chyby (:doc:`../concepts/architecture`). Administrátor vidí
+konec logu v auditním záznamu a v *Admin → Proxy instances*.
 
 ``exited early``
-   The command died at start. Run it as the service user:
-   ``sudo -u mcprack /usr/bin/mcp-server-X`` and read the error. Typical: a missing
-   Python dependency or a required variable that is not set.
+   Příkaz skončil hned po startu. Spusťte ho jako uživatel služby:
+   ``sudo -u mcprack /usr/bin/mcp-server-X`` a přečtěte si chybu. Typicky chybí
+   pythonová závislost nebo není nastavena povinná proměnná.
 
 ``serves no tools``
-   Started but crashed while loading — usually a wrong credential or URL. Check
-   ``sudo mcprack server test NAME``.
+   Spustil se, ale spadl při načítání — obvykle kvůli špatnému přihlašovacímu
+   údaji nebo URL. Zkontrolujte ``sudo mcprack server test NAME``.
 
 ``did not answer within ... s``
-   A cold start slower than ``MCP_PROXY_HANDSHAKE_TIMEOUT`` (15 s). Raise it.
+   Studený start pomalejší než ``MCP_PROXY_HANDSHAKE_TIMEOUT`` (15 s). Zvyšte ho.
 
 ``busy``
-   Many servers starting at once; retry. Tune ``MCP_COLD_START_CONCURRENCY``.
+   Startuje mnoho serverů najednou; zkuste to znovu. Ladí se volbou
+   ``MCP_COLD_START_CONCURRENCY``.
 
 ``refused by policy`` / "not permitted by the administrator's policy"
-   The command is in a refused directory or outside ``ALLOWED_COMMAND_DIRS``
+   Příkaz je v zakázaném adresáři nebo mimo ``ALLOWED_COMMAND_DIRS``
    (:doc:`../security/policies`).
 
 ``points at a backend address that is not allowed``
-   A server URL is link-local or a metadata address.
+   URL serveru je link-local nebo adresa cloudových metadat.
 
-An administrator is redirected to set up two-factor authentication
-------------------------------------------------------------------
+Administrátor je přesměrován na nastavení dvoufaktorového ověření
+-----------------------------------------------------------------
 
-That is ``MFA_REQUIRED_FOR_ADMINS`` (:doc:`../security/two-factor`). For a
-scripted setup against the REST API with a session cookie, the answer is ``403
-mfa_required``; use an API token instead.
+To způsobuje ``MFA_REQUIRED_FOR_ADMINS`` (:doc:`../security/two-factor`). Při
+skriptovaném nastavování přes REST API s cookie relace přijde odpověď
+``403 mfa_required``; použijte místo toho API token.
 
-"Confirm your identity" appears
--------------------------------
+Objevuje se „Confirm your identity“
+-----------------------------------
 
-The session did not sign in or confirm within ``ADMIN_REAUTH_SECONDS``
+Relace se nepřihlásila ani nepotvrdila během ``ADMIN_REAUTH_SECONDS``
 (:doc:`../security/reauthentication`).
 
-A configuration sync is refused
--------------------------------
+Synchronizace konfigurace je odmítnuta
+--------------------------------------
 
-Exit status 3 means the answer contained something the client never accepts. The
-messages name the server and the key. If the URLs point to another origin than
-``MCPRACK_URL``, set ``MCPRACK_TRUSTED_ORIGINS`` (:doc:`../clients/mcprack-client`).
+Návratový kód 3 znamená, že odpověď obsahovala něco, co klient nikdy nepřijme.
+Zprávy uvádějí server a klíč. Pokud URL míří na jiný původ než ``MCPRACK_URL``,
+nastavte ``MCPRACK_TRUSTED_ORIGINS`` (:doc:`../clients/mcprack-client`).
 
-Vaultwarden errors
+Chyby Vaultwardenu
 ------------------
 
-Users see a generic message; the cause is in the log (``journalctl -u mcprack``).
-``sudo mcprack secret backend`` shows the active store. A failing ``bw`` login is
-usually a wrong ``BW_CLIENTID``/``BW_CLIENTSECRET``/``BW_PASSWORD`` or an
-unreachable ``BW_SERVER``.
+Uživatelé vidí obecnou zprávu; příčina je v logu (``journalctl -u mcprack``).
+``sudo mcprack secret backend`` ukáže používané úložiště. Selhávající přihlášení
+``bw`` obvykle znamená chybný ``BW_CLIENTID``/``BW_CLIENTSECRET``/``BW_PASSWORD``
+nebo nedostupný ``BW_SERVER``.
 
 ``Vaultwarden is busy (lock wait exceeded ... s)``
-   Calls of ``bw`` run one at a time. When a client connects, it opens all of its
-   servers at once, and the last requests in the queue give up after
-   ``BW_LOCK_TIMEOUT``. The client reports a timeout or a 502. Count the failures:
+   Volání ``bw`` běží po jednom. Když se klient připojí, otevře všechny své
+   servery najednou a poslední požadavky ve frontě to po ``BW_LOCK_TIMEOUT``
+   vzdají. Klient hlásí vypršení času nebo 502. Spočítejte selhání:
 
    .. code-block:: bash
 
       journalctl -u mcprack --since -1h | grep -c "Vaultwarden is busy"
 
-   Then:
+   Potom:
 
-   - Raise ``BW_ENV_CACHE_TTL`` (e.g. ``3600``) so that fewer requests need ``bw``.
-   - Check that the service is not at its memory limit
-     (:ref:`install-resource-limits`). Memory reclaim makes every ``bw`` call
-     slower.
-   - Keep ``BW_ENV_CACHE_STALE_GRACE`` above ``0`` so that a busy Vaultwarden
-     falls back to the last known credentials instead of failing.
+   - Zvyšte ``BW_ENV_CACHE_TTL`` (např. ``3600``), aby ``bw`` potřebovalo méně
+     požadavků.
+   - Zkontrolujte, že služba nenaráží na limit paměti
+     (:ref:`install-resource-limits`). Uvolňování paměti zpomaluje každé volání
+     ``bw``.
+   - Ponechte ``BW_ENV_CACHE_STALE_GRACE`` větší než ``0``, aby se při zahlceném
+     Vaultwardenu použily poslední známé údaje místo selhání.
 
-Audit verification fails
-------------------------
+Selhává ověření auditu
+----------------------
 
-See the table in :doc:`../security/audit-mirror`. ``TAMPERED LOG`` right after a
-``SECRET_KEY`` change means the old key is missing from ``SECRET_KEY_FALLBACKS``.
+Viz tabulka v :doc:`../security/audit-mirror`. ``TAMPERED LOG`` hned po změně
+``SECRET_KEY`` znamená, že starý klíč chybí v ``SECRET_KEY_FALLBACKS``.

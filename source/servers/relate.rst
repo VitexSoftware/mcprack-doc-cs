@@ -1,33 +1,34 @@
 mcp-server-relate
 =================
 
-Sever pro vloženou databázi **Relate** Cypher vlastností grafové databáze. Společný balíček: ``mcprack-mcp-server-relate``. Binární: ``/usr/bin/mcp-server-relate``.
-Fork z `relatedb/relate <https://github.com/relatedb/relate>`_.
+MCP server pro vestavěnou grafovou databázi **Relate** (property graph)
+s jazykem Cypher. Doprovodný balíček: ``mcprack-mcp-server-relate``. Program:
+``/usr/bin/mcp-server-relate``.
 
-Konfigurace
+Fork projektu `relatedb/relate <https://github.com/relatedb/relate>`_.
 
 .. code-block:: bash
 
    sudo apt install mcprack-mcp-server-relate
 
-Configuration
--------------
+Konfigurace
+-----------
 
 .. list-table::
    :header-rows: 1
    :widths: 34 10 56
 
-   * - Variable
-     - Required
-     - Meaning
+   * - Proměnná
+     - Povinná
+     - Význam
    * - ``MCP_SERVER_RELATE_DATABASE``
-     - no
-     - Database directory (default ``$XDG_DATA_HOME/relate/mcp``)
+     - ne
+     - Adresář databáze (výchozí ``$XDG_DATA_HOME/relate/mcp``)
    * - ``MCP_SERVER_RELATE_READ_ONLY``
-     - no
-     - ``true`` (companion default) opens the store read-only
+     - ne
+     - ``true`` (výchozí v doprovodném balíčku) otevírá úložiště jen pro čtení
 
-Chování čtení pouze: společník nastavuje ``MCP_SERVER_RELATE_READ_ONLY=true``.
+Registrace:
 
 .. code-block:: bash
 
@@ -35,10 +36,11 @@ Chování čtení pouze: společník nastavuje ``MCP_SERVER_RELATE_READ_ONLY=tru
    sudo mcprack server edit mcp-server-relate \
        --set-env MCP_SERVER_RELATE_DATABASE=/var/lib/relate/mcp
 
+Režim jen pro čtení: doprovodný balíček nastavuje
+``MCP_SERVER_RELATE_READ_ONLY=true``.
+
 Nástroje
+--------
 
-Nástroje pro připojení k provedení dotazů Cypher a správy grafu pro konfigurovanou adresář databáze Relate. Zápis vyžaduje ``MCP_SERVER_RELATE_READ_ONLY=false``.
------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-Cypher query and graph-management tools against the configured Relate database
-directory. Writes require ``MCP_SERVER_RELATE_READ_ONLY=false``.
+Dotazy v Cypheru a nástroje pro správu grafu nad nastaveným adresářem databáze
+Relate. Zápisy vyžadují ``MCP_SERVER_RELATE_READ_ONLY=false``.

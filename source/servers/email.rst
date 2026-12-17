@@ -1,51 +1,53 @@
-MCP server pro **čtení, vyhledávání, organizování a odesílání e-mailů** přes IMAP a SMTP (horní točka: ``Wh1isper/mcp-email-server``). Doprovodný balíček: ``mcprack-mcp-server-email``. Binární: ``/usr/bin/mcp-server-email``.
-================================================================================================================================================================================================================================
+mcp-server-email
+================
 
-An MCP server for **reading, searching, organizing and sending email** over IMAP and SMTP (upstream: ``Wh1isper/mcp-email-server``). Companion package: ``mcprack-mcp-server-email``. Binary: ``/usr/bin/mcp-server-email``.
+MCP server pro **čtení, vyhledávání, třídění a odesílání e-mailů** přes IMAP a
+SMTP (původní projekt: ``Wh1isper/mcp-email-server``). Doprovodný balíček:
+``mcprack-mcp-server-email``. Program: ``/usr/bin/mcp-server-email``.
 
 .. code-block:: bash
 
    sudo apt install mcprack-mcp-server-email
 
-sudo apt install mcprack-mcp-server-email
------------------------------------------
+Konfigurace
+-----------
 
 .. list-table::
    :header-rows: 1
    :widths: 34 10 56
 
-   * - Variable
-     - Required
-     - Meaning
+   * - Proměnná
+     - Povinná
+     - Význam
    * - ``MCP_EMAIL_SERVER_EMAIL_ADDRESS``
-     - yes
-     - Mailbox address
+     - ano
+     - Adresa poštovní schránky
    * - ``MCP_EMAIL_SERVER_PASSWORD``
-     - yes
-     - Password or app password (secret store)
+     - ano
+     - Heslo nebo heslo aplikace (úložiště tajemství)
    * - ``MCP_EMAIL_SERVER_IMAP_HOST``
-     - yes
-     - IMAP host
+     - ano
+     - Server IMAP
    * - ``MCP_EMAIL_SERVER_IMAP_PORT``
-     - no
-     - IMAP port
+     - ne
+     - Port IMAP
    * - ``MCP_EMAIL_SERVER_SMTP_HOST``
-     - no
-     - SMTP host
+     - ne
+     - Server SMTP
    * - ``MCP_EMAIL_SERVER_SMTP_PORT``
-     - no
-     - SMTP port
+     - ne
+     - Port SMTP
    * - ``MCP_EMAIL_SERVER_IMAP_SSL / _SMTP_SSL``
-     - no
-     - Use implicit TLS
+     - ne
+     - Použít implicitní TLS
    * - ``MCP_EMAIL_SERVER_USER_NAME, _FULL_NAME``
-     - no
-     - Login and display name
+     - ne
+     - Přihlašovací a zobrazované jméno
    * - ``MCP_EMAIL_SERVER_IMAP_PASSWORD, _SMTP_PASSWORD``
-     - no
-     - Separate IMAP/SMTP passwords (secret store)
+     - ne
+     - Oddělená hesla pro IMAP a SMTP (úložiště tajemství)
 
-Registration:
+Registrace:
 
 .. code-block:: bash
 
@@ -53,15 +55,18 @@ Registration:
    sudo mcprack server edit mcp-server-email --add-secret-key <SECRET_VARIABLE>
    sudo mcprack secret set mcp-server-email <SECRET_VARIABLE>
 
-Replace ``<SECRET_VARIABLE>`` with each secret variable from the table.
+``<SECRET_VARIABLE>`` nahraďte postupně každou tajnou proměnnou z tabulky.
 
-Read-only behaviour: See the upstream README and ``/usr/share/mcp-server-email/server.json`` for the full variable list and read-only options.
+Režim jen pro čtení: úplný seznam proměnných a volby pro čtení najdete v README
+původního projektu a v ``/usr/share/mcp-server-email/server.json``.
 
-Tools
------
+Nástroje
+--------
 
-- Listing, reading, searching and organizing messages, and sending mail. The package ships its own ``server.json`` with every variable.
+- Výpis, čtení, vyhledávání a třídění zpráv a odesílání pošty. Balíček obsahuje
+  vlastní ``server.json`` se všemi proměnnými.
 
 .. warning::
 
-   Sending mail is irreversible. Prefer a mailbox the assistant may use, not your personal one.
+   Odeslanou poštu nelze vzít zpět. Použijte raději schránku určenou pro
+   asistenta, ne svou osobní.

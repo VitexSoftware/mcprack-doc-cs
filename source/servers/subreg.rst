@@ -1,41 +1,42 @@
-MCP server pro doménový registrátor **Subreg.cz**, který vystavuje svůj SOAP API; postavený na FastMCP a ``python3-subreg-client``. Společný balíček: ``mcprack-mcp-server-subreg``. Binář: ``/usr/bin/mcp-server-subreg``.
-===========================================================================================================================================================================================================================
+mcp-server-subreg
+=================
 
-Konfigurace
-on FastMCP and ``python3-subreg-client``. Companion package:
-``mcprack-mcp-server-subreg``. Binary: ``/usr/bin/mcp-server-subreg``.
+MCP server pro registrátora domén **Subreg.cz** zpřístupňující jeho SOAP API;
+postavený na FastMCP a ``python3-subreg-client``. Doprovodný balíček:
+``mcprack-mcp-server-subreg``. Program: ``/usr/bin/mcp-server-subreg``.
 
 .. code-block:: bash
 
    sudo apt install mcprack-mcp-server-subreg
 
-Nástroje
---------
+Konfigurace
+-----------
 
 .. list-table::
    :header-rows: 1
    :widths: 28 12 60
 
-   * - Variable
-     - Required
-     - Meaning
+   * - Proměnná
+     - Povinná
+     - Význam
    * - ``SUBREG_LOCATION``
-     - yes
-     - SOAP endpoint, e.g. ``https://soap.subreg.cz/cmd.php``
+     - ano
+     - Endpoint SOAP, např. ``https://soap.subreg.cz/cmd.php``
    * - ``SUBREG_URI``
-     - yes
-     - SOAP namespace URI, e.g. ``https://soap.subreg.cz/soap``
+     - ano
+     - URI jmenného prostoru SOAP, např. ``https://soap.subreg.cz/soap``
    * - ``SUBREG_LOGIN``
-     - yes
-     - Subreg account login
+     - ano
+     - Přihlašovací jméno k účtu Subreg
    * - ``SUBREG_PASSWORD``
-     - yes
-     - Subreg account password (secret store)
+     - ano
+     - Heslo k účtu Subreg (úložiště tajemství)
    * - ``SUBREG_READONLY``
-     - no
-     - ``true`` by default; ``false`` allows domain, DNS, contact and billing writes
+     - ne
+     - Ve výchozím stavu ``true``; ``false`` povolí zápisy do domén, DNS,
+       kontaktů a účtování
 
-Registration:
+Registrace:
 
 .. code-block:: bash
 
@@ -46,18 +47,19 @@ Registration:
        --add-secret-key SUBREG_PASSWORD
    sudo mcprack secret set mcp-server-subreg SUBREG_PASSWORD
 
-Tools
------
+Nástroje
+--------
 
-- Read-only: ``check_domain``, ``info_domain``, ``domains_list``, ``pricelist``,
-  ``get_pricelist``, ``get_credit``, ``users_list``, ``info_user``, ``get_dns_zone``,
-  ``info_contact``, ``contacts_list``, ``info_order``, ``get_tld_info``.
-- Mutating (need ``SUBREG_READONLY=false``): ``register_domain``, ``renew_domain``,
-  ``delete_domain``, ``add_dns_record``, ``delete_dns_record``, ``create_contact``,
-  ``update_contact``, ``credit_correction``.
+- Jen čtení: ``check_domain``, ``info_domain``, ``domains_list``, ``pricelist``,
+  ``get_pricelist``, ``get_credit``, ``users_list``, ``info_user``,
+  ``get_dns_zone``, ``info_contact``, ``contacts_list``, ``info_order``,
+  ``get_tld_info``.
+- Měnící (vyžadují ``SUBREG_READONLY=false``): ``register_domain``,
+  ``renew_domain``, ``delete_domain``, ``add_dns_record``, ``delete_dns_record``,
+  ``create_contact``, ``update_contact``, ``credit_correction``.
 
 .. warning::
 
-   Registering, renewing and deleting domains spends credit and affects production
-   names. Never enable writes for an assistant that you would not trust with the
-   registrar account, and try new workflows against a test account first.
+   Registrace, prodloužení a mazání domén utrácí kredit a týká se produkčních
+   jmen. Nikdy nezapínejte zápisy asistentovi, kterému byste nesvěřili účet
+   u registrátora, a nové postupy nejprve vyzkoušejte na testovacím účtu.

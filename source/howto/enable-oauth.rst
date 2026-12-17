@@ -1,8 +1,8 @@
-Povolení OAuth pro MCP
-======================
+Zapnutí MCP OAuth
+=================
 
-With OAuth, MCP clients such as Claude sign in themselves and hold revocable
-Bearer tokens instead of a secret in a URL.
+S OAuth se MCP klienti, například Claude, přihlašují sami a místo tajemství v URL
+drží odvolatelné Bearer tokeny.
 
 .. code-block:: bash
 
@@ -10,82 +10,80 @@ Bearer tokens instead of a secret in a URL.
    OAUTH_ENABLED=true
    PUBLIC_BASE_URL=https://mcprack.example.com
 
-# /etc/mcprack/env
-OAUTH_ENABLED=true
-PUBLIC_BASE_URL=https://mcprack.example.com
-mcprack slouží následně dokumenty objevování (``/.well-known/oauth-protected-resource``, ``/.well-known/oauth-authorization-server``) a koncektů ``/oauth/authorize``, ``/oauth/token``, ``/oauth/register`` a ``/oauth/revoke``. Generované konfigurace používají ``/proxy/mcp/aggregate``; odpovídá ``401`` s výzvou ukazující cestu ``/.well-known/oauth-protected-resource/proxy/mcp/aggregate``. Jednotlivé karty serverů používají ``/proxy/mcp/<server_id>``. Adresy s tokenizací cesty se stále fungují.
-OAuth chrání i koncovku správy ``/.well-known/oauth-protected-resource/proxy/mcp/aggregate``. Metadata ochrany zdroje se nacházejí v
-``/proxy/mcp/<server_id>``. Server autorizace nabízí tyto další oprávnění:
+mcprack pak poskytuje objevovací dokumenty
+(``/.well-known/oauth-protected-resource``,
+``/.well-known/oauth-authorization-server``) a endpointy ``/oauth/authorize``,
+``/oauth/token``, ``/oauth/register`` a ``/oauth/revoke``. Generované konfigurace
+používají ``/proxy/mcp/aggregate``; ten odpoví ``401`` s výzvou odkazující na
+``/.well-known/oauth-protected-resource/proxy/mcp/aggregate``. Karty
+jednotlivých serverů používají ``/proxy/mcp/<server_id>``. URL s tokenem v cestě
+fungují dál.
 
-``/mcp/management``;
-``mcprack:manage``;
-``/.well-known/oauth-protected-resource/mcp/management``;
-``mcprack-management``.
-Klienti běžného relay přenosu stále žádají ``mcp``. Při zapnutí OAuth mcprack
-zajistí vestavěnou katalogovou položku ``mcprack-management``; podléhá běžným
-ACL a musí ji uživatel vybrat. Správní nástroje se připojí do agregátu pouze po
-jejím výběru a na základě role i rozsahů tokenu. Samostatný záznam se automaticky
-nevkládá do každé generované konfigurace. Viz :doc:`manage-with-ai-agent`.
-Zásady přesměrování
-Registrované adresy klienta jsou omezené dynamickým registrovaním klienta, protože dovoluje MCP standard.
+OAuth chrání i endpoint pro správu ``/mcp/management``. Metadata jeho chráněného
+zdroje jsou na ``/.well-known/oauth-protected-resource/mcp/management``. Při
+zapnutém OAuth mcprack také vytvoří vestavěný server katalogu
+``mcprack-management``. Řídí se běžnými pravidly oprávnění a výběru a v agregátu
+se objeví až poté, co si ho uživatel vybere. Autorizační server nabízí tyto další
+scopes:
 
-- Adresy loopback (``mcprack-management``, ``http://127.0.0.1:port/...``),
-- ``localhost`` adresy hostů v ``https://`` (výchozí ``OAUTH_ALLOWED_REDIRECT_HOSTS``; ``claude.ai,claude.com`` je povolen),
-- adresy začínající předponou z ``mcprack:admin:read`` (vlastní schémata desktopových aplikací).
-- Stránka svolení zobrazuje uživateli přesně, kam bude odesláno autorizační kód.
+- ``mcprack:read``;
+- ``mcprack:manage``;
+- ``mcprack:admin:read``;
+- ``mcprack:admin:write``.
+
+Klienti, kteří používají jen běžné relé, dál žádají o ``mcp``. Řídicí klient
+žádá o scopes pro správu, které potřebuje. Aby se zpřístupnily administrátorské
+nástroje, musí účet stále být administrátorem. Generované konfigurace samostatnou
+URL pro správu automaticky neobsahují. Chcete-li nástroje zpřístupnit přes
+agregát, vyberte v katalogu ``mcprack-management``. Viz
+:doc:`manage-with-ai-agent`.
+
+Pravidla pro přesměrování
+-------------------------
+
+Dynamická registrace klientů je otevřená (specifikace MCP to umožňuje), proto
+jsou omezeny adresy pro přesměrování, které si klient smí zaregistrovat:
+
+- loopback adresy (``http://127.0.0.1:port/...``, ``localhost``),
+- adresy ``https://`` hostitelů v ``OAUTH_ALLOWED_REDIRECT_HOSTS`` (výchozí
+  ``claude.ai,claude.com``; ``*.example.com`` je povoleno),
+- adresy začínající prefixem z ``OAUTH_ALLOWED_REDIRECT_PREFIXES`` (vlastní
+  schémata desktopových aplikací).
+
+Stránka se souhlasem ukazuje uživateli přesně, kam bude autorizační kód odeslán.
 
 Tokeny a limity
-client requests the management scopes it needs. The account must still be an
-administrator before administrator tools are made available. Generated
-configurations do not include a separate management URL automatically. Select
-``mcprack-management`` in the catalog to expose its tools through the aggregate.
-See :doc:`manage-with-ai-agent`.
+---------------
 
-Svolení, registrace klienta a vydávání tokenů jsou auditovány. Stránka svolení explicitně identifikuje oprávnění schopná správy.
---------------------------------------------------------------------------------------------------------------------------------
+- Přístupové tokeny platí ``OAUTH_ACCESS_TOKEN_EXPIRES`` sekund (výchozí 3600),
+  obnovovací tokeny ``OAUTH_REFRESH_TOKEN_EXPIRES`` (30 dní). Tokeny se ukládají
+  jako hashe.
+- Uchovává se nejvýše ``OAUTH_MAX_CLIENTS`` (500) klientů. Nepoužití klienti se
+  odstraňují po ``OAUTH_UNUSED_CLIENT_TTL_HOURS`` (24) a mohou být vyřazeni, aby
+  se uvolnilo místo, nikdy však ti, kdo se zaregistrovali v posledních
+  ``OAUTH_CLIENT_MIN_AGE_SECONDS`` (15 minut) nebo mají rozpracovanou
+  autorizaci.
+- Registrace je omezena četností na adresu klienta (u IPv6 na ``/64``):
+  ``OAUTH_REGISTER_RATE_LIMIT``. Koordinovaná záplava z mnoha adres může tabulku
+  klientů přesto zaplnit; pokud na tom záleží, omezte ``/oauth/register`` na
+  reverzní proxy.
+- Souhlas, registrace klienta i vydání tokenu se auditují. Stránka se souhlasem
+  výslovně označuje scopes umožňující správu.
 
-``OAUTH_REGISTER_RATE_LIMIT`` odstraňuje také tokeny OAuth.
-redirect addresses a client may register are limited:
+``mcprack user revoke-tokens USER`` zneplatní i tokeny OAuth.
 
-- loopback addresses (``http://127.0.0.1:port/...``, ``localhost``),
-- ``https://`` addresses of hosts in ``OAUTH_ALLOWED_REDIRECT_HOSTS`` (default
-  ``claude.ai,claude.com``; ``*.example.com`` is allowed),
-- addresses starting with a prefix in ``OAUTH_ALLOWED_REDIRECT_PREFIXES``
-  (custom schemes of desktop applications).
-
-The consent page shows the user exactly where the authorization code will be sent.
-
-Tokens and limits
------------------
-
-- Access tokens last ``OAUTH_ACCESS_TOKEN_EXPIRES`` seconds (default 3600),
-  refresh tokens ``OAUTH_REFRESH_TOKEN_EXPIRES`` (30 days). Tokens are stored as
-  hashes.
-- At most ``OAUTH_MAX_CLIENTS`` (500) clients are kept. Unused clients are removed
-  after ``OAUTH_UNUSED_CLIENT_TTL_HOURS`` (24) and may be evicted to make room, but
-  never one registered in the last ``OAUTH_CLIENT_MIN_AGE_SECONDS`` (15 minutes)
-  or one with a pending authorization.
-- Registration is rate limited per client address (per ``/64`` for IPv6):
-  ``OAUTH_REGISTER_RATE_LIMIT``. A coordinated flood from many addresses can still
-  fill the client table; restrict ``/oauth/register`` at the reverse proxy if that
-  matters.
-- Consent, client registration and token issue are audited. The consent page
-  explicitly identifies management-capable scopes.
-
-``mcprack user revoke-tokens USER`` revokes OAuth tokens too.
-
-Konektor hlásí, že se „nemohl zaregistrovat“
---------------------------------------------
+Konektor hlásí, že se nemohl zaregistrovat
+------------------------------------------
 
 Hostovaný klient, například claude.ai, si pamatuje ID klienta, které si
-zaregistroval. Pokud ho server už nemá (vlastník byl smazán, databáze byla
-obnovena nebo nepoužívaný klient byl uklizen poté, co zmizely jeho tokeny),
-obnova tokenu selže a nové připojení může skončit hláškou „Couldn't register with
-… sign-in service“, aniž by klient vůbec zavolal ``/oauth/register``. Konektor
-odeberte a přidejte znovu se stejnou adresou a prázdným OAuth client ID, aby se
-klient zaregistroval od začátku.
+zaregistroval. Pokud už server tohoto klienta nemá (jeho vlastník byl smazán,
+databáze byla resetována nebo byl nepoužívaný klient uklizen poté, co zmizely
+jeho tokeny), obnovení selže a opětovné připojení může skončit hlášením
+„Couldn't register with … sign-in service“, aniž by klient vůbec zavolal
+``/oauth/register``. Konektor odeberte a přidejte znovu se stejnou URL, pole
+OAuth client ID ponechte prázdné, aby se klient zaregistroval úplně znovu.
 
-Co se stalo, ukáže auditní log: odmítnutý požadavek na token se zapíše jako
-``oauth_token_issued`` s výsledkem ``error`` a chybovým kódem OAuth (např.
-``invalid_client``) a každý klient odstraněný úklidem jako
-``oauth_client_removed`` s jeho jménem a hostitelem pro přesměrování.
+Auditní záznam ukazuje, co se stalo: odmítnutá žádost o token se zapíše jako
+``oauth_token_issued`` s výsledkem ``error`` a kódem chyby OAuth (např.
+``invalid_client``) a každý klient odstraněný úklidem se zapíše jako
+``oauth_client_removed`` s názvem a hostitelem přesměrování.

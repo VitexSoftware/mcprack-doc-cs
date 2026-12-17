@@ -1,72 +1,76 @@
 mcp-server-webdriver
 ====================
 
-An MCP server giving an AI agent direct access to a **Firefox** browser through
-Selenium WebDriver: browser control, plus DevTools information (JavaScript errors,
-sudo apt install mcprack-mcp-server-webdriver
-Konfigurace
-Nástroje
+MCP server, který dává AI agentovi přímý přístup k prohlížeči **Firefox** přes
+Selenium WebDriver: ovládání prohlížeče a k tomu informace z vývojářských nástrojů
+(chyby JavaScriptu, výstup konzole, nenačtené síťové zdroje, vypočtené CSS)
+zachytávané přes WebDriver BiDi. Doprovodný balíček:
+``mcprack-mcp-server-webdriver``. Program: ``/usr/bin/mcp-server-webdriver``.
 
 .. code-block:: bash
 
    sudo apt install mcprack-mcp-server-webdriver
 
-Configuration
--------------
+Konfigurace
+-----------
 
 .. list-table::
    :header-rows: 1
    :widths: 30 20 50
 
-   * - Variable
-     - Default
-     - Meaning
+   * - Proměnná
+     - Výchozí
+     - Význam
    * - ``WEBDRIVER_READONLY``
      - ``true``
-     - ``false`` allows page-mutating tools (click, fill, upload, select,
-       ``execute_js``, key presses, dialogs, cookies, storage)
+     - ``false`` povolí nástroje, které mění stránku (klikání, vyplňování,
+       nahrávání, výběr, ``execute_js``, stisky kláves, dialogy, cookies,
+       úložiště)
    * - ``GECKODRIVER_PATH``
-     - unset
-     - Absolute path to ``geckodriver`` (highest priority)
+     - nenastaveno
+     - Absolutní cesta ke ``geckodriver`` (nejvyšší priorita)
    * - ``GECKODRIVER_AUTO_INSTALL``
      - ``true``
-     - ``false`` disables the webdriver-manager fallback
+     - ``false`` vypne záložní řešení přes webdriver-manager
    * - ``FIREFOX_BINARY``
-     - unset
-     - A custom Firefox executable
+     - nenastaveno
+     - Vlastní spustitelný soubor Firefoxu
    * - ``FIREFOX_PROFILE``, ``FIREFOX_PROFILE_DIR``
-     - unset
-     - A named profile, or a profile directory
+     - nenastaveno
+     - Pojmenovaný profil nebo adresář profilu
 
-Tools
------
+Nástroje
+--------
 
 .. list-table::
    :header-rows: 1
    :widths: 28 72
 
-   * - Group
-     - Tools
-   * - Session
+   * - Skupina
+     - Nástroje
+   * - Relace
      - ``browser_open``, ``browser_close``, ``browser_status``
-   * - Navigation
+   * - Navigace
      - ``browser_navigate``, ``browser_back``, ``browser_forward``,
        ``browser_refresh``, ``browser_screenshot``
-   * - Inspection
+   * - Zkoumání stránky
      - ``browser_get_title/url/source/text/attribute``, ``browser_find_elements``,
        ``browser_get_cookies``, ``browser_get_storage``
-   * - Interaction (need ``WEBDRIVER_READONLY=false``)
-     - ``browser_click``, ``browser_fill``, ``browser_select``, ``browser_execute_js``,
-       ``browser_press_key``, ``browser_upload_file``, dialogs, cookies, storage
-   * - DevTools
+   * - Interakce (vyžaduje ``WEBDRIVER_READONLY=false``)
+     - ``browser_click``, ``browser_fill``, ``browser_select``,
+       ``browser_execute_js``, ``browser_press_key``, ``browser_upload_file``,
+       dialogy, cookies, úložiště
+   * - Vývojářské nástroje
      - ``devtools_report``, ``devtools_js_errors``, ``devtools_console``,
-       ``devtools_network_failed``, ``devtools_network_all``, ``devtools_computed_css``,
-       ``devtools_element_info``, ``devtools_css_variables``, ``devtools_performance``
+       ``devtools_network_failed``, ``devtools_network_all``,
+       ``devtools_computed_css``, ``devtools_element_info``,
+       ``devtools_css_variables``, ``devtools_performance``
 
 .. warning::
 
-   The browser runs on the mcprack host as the service user. Page-mutating tools
-   and ``browser_execute_js`` act with that browser's cookies and network position
-   (including your internal network). Keep it read-only unless you need it, and
-   combine it with the egress filter described in :doc:`../security/policies`.
-   Firefox and ``geckodriver`` must be installed on the host.
+   Prohlížeč běží na hostiteli mcpracku pod uživatelem služby. Nástroje, které
+   mění stránku, a ``browser_execute_js`` jednají s cookies tohoto prohlížeče
+   a z jeho místa v síti (včetně vaší vnitřní sítě). Ponechte ho jen pro čtení,
+   pokud zápis nepotřebujete, a zkombinujte to s filtrem odchozího provozu
+   popsaným v :doc:`../security/policies`. Firefox a ``geckodriver`` musí být na
+   hostiteli nainstalovány.

@@ -14,81 +14,83 @@ Komponenty
    (users, servers,    (Vaultwarden via bw,          composition process  (stdio processes and
     ACL, requests)      or encrypted local store)       (loopback)          network backends)
 
-- **The web application** serves the portal (``/``), the admin area (``/admin``),
-  the REST API (``/api/v1``), the MCP relay (``/proxy/mcp``) and the authenticated
-  control endpoint (``/mcp/management``).
-- **The database** holds users, servers, permissions, selections, overrides,
-  templates, API and OAuth tokens, login throttling state and the audit trail.
-- **The secret store** holds backend credentials, either in Vaultwarden (through
-  the ``bw`` CLI) or encrypted locally with a key derived from ``SECRET_KEY``.
-- **Per-user composition**: mcprack starts a ``fastmcp`` composition process
-  bound to ``127.0.0.1`` for the user. It mounts signed per-server relay URLs
-  under stable namespaces and stops after 15 idle minutes. Each stdio backend
-  still runs in its own per-user process.
-- **Management MCP endpoint**: a thin, Bearer-authenticated control surface maps
-  annotated tools to the existing REST handlers. It does not own separate
-  business logic or accept a browser cookie. The authenticated role and scopes
-  filter ``tools/list``, and every called tool rechecks those constraints.
+- **Webová aplikace** obsluhuje portál (``/``), administraci (``/admin``), REST
+  API (``/api/v1``), MCP relé (``/proxy/mcp``) a ověřovaný řídicí endpoint
+  (``/mcp/management``).
+- **Databáze** uchovává uživatele, servery, oprávnění, výběry, přepsané hodnoty,
+  šablony, API a OAuth tokeny, stav omezování přihlášení a auditní záznam.
+- **Úložiště tajemství** drží přihlašovací údaje backendů, buď ve Vaultwardenu
+  (přes CLI ``bw``), nebo lokálně zašifrované klíčem odvozeným ze ``SECRET_KEY``.
+- **Kompozice pro uživatele**: mcprack pro uživatele spustí kompoziční proces
+  ``fastmcp`` navázaný na ``127.0.0.1``. Ten připojuje podepsané URL relé
+  jednotlivých serverů pod stálými jmennými prostory a po 15 minutách nečinnosti
+  skončí. Každý stdio backend dál běží ve vlastním procesu daného uživatele.
+- **MCP endpoint pro správu**: tenké řídicí rozhraní ověřované Bearer tokenem,
+  které mapuje anotované nástroje na stávající obsluhu REST. Nemá vlastní
+  aplikační logiku a nepřijímá cookie z prohlížeče. Ověřená role a scopes filtrují
+  ``tools/list`` a každý volaný nástroj tato omezení kontroluje znovu.
 
-Klient volá `/proxy/mcp/aggregate` s buďtovým uživatelským oznámeným tokenem cesty nebo hlavičkou `Authorization: Bearer` (:doc:`relay-and-tokens`).
-----------------------------------------------------------------------------------------------------------------------------------------------------
+Požadavek krok za krokem
+------------------------
 
-1. The client calls ``/proxy/mcp/aggregate`` with either a user-scoped signed
-   path token or an ``Authorization: Bearer`` header
+1. Klient volá ``/proxy/mcp/aggregate`` buď s podepsaným tokenem uživatele
+   v cestě, nebo s hlavičkou ``Authorization: Bearer``
    (:doc:`relay-and-tokens`).
-2. mcprack resolves the user and rebuilds the composition from the user's
-   currently selected, enabled and permitted servers.
-3. The composition mounts each server's signed per-server relay under a
-   namespace derived from its name.
-4. The per-server relay checks access again, resolves credentials, starts a
-   per-user process for a ``command`` server or connects to a network ``url``.
-5. Znaménko
+2. mcprack určí uživatele a sestaví kompozici ze serverů, které má právě
+   vybrané, zapnuté a povolené.
+3. Kompozice připojí podepsané relé každého serveru pod jmenným prostorem
+   odvozeným z jeho názvu.
+4. Relé serveru znovu ověří přístup, dohledá přihlašovací údaje a buď spustí
+   proces uživatele (server typu ``command``), nebo se připojí na síťovou
+   ``url``.
+5. Požadavky a odpovědi procházejí oběma relé jen s hlavičkami protokolu MCP.
 
-Znaménko
-Proces nemohl být spuštěn (chybící binář nebo nesoubor spustitelný)
-Znaménko
-Proces zemřel za spuštění; záznam části záznamu je v záznamu záznamu
+U požadavků na správu se AI klient připojí na ``/mcp/management``, mcprack ověří
+Bearer údaj a vybraný nástroj zavolá uvnitř procesu odpovídající cestu
+``/api/v1``. Web, REST i operace agentů tak procházejí stejnou kontrolou
+oprávnění, validací, auditem i prací s tajemstvími.
 
-Znaménko
---------
+Ošetření chyb
+-------------
 
-Běží, ale nikdy neodpověděl na svůj port včas
+Neúspěšné spuštění se zatřídí, aby byla vidět příčina:
 
 .. list-table::
    :header-rows: 1
    :widths: 25 75
 
-   * - Class
-     - Meaning
+   * - Třída
+     - Význam
    * - ``spawn_failed``
-     - The process could not be launched (binary missing, not executable)
+     - Proces nešlo spustit (chybí binárka, není spustitelná)
    * - ``exited_early``
-     - The process died during start-up; the log tail is in the audit entry
+     - Proces skončil během startu; konec logu je v auditním záznamu
    * - ``startup_timeout``
-     - Running, but it never answered on its port in time
+     - Běží, ale na svém portu včas neodpověděl
    * - ``handshake_error`` / ``http_error``
-     - It answered ``initialize`` with an error
+     - Na ``initialize`` odpověděl chybou
    * - ``no_tools``
-     - It started but serves no tools (usually crashed while loading)
+     - Spustil se, ale nenabízí žádné nástroje (obvykle spadl při načítání)
    * - ``busy``
-     - Too many servers are starting at once; retry shortly
+     - Startuje příliš mnoho serverů najednou; zkuste to za chvíli
    * - ``forbidden``
-     - The command is refused by the command policy (:doc:`../security/policies`)
+     - Příkaz odmítla politika příkazů (:doc:`../security/policies`)
 
-Administrators see the class and the tail of the instance log (Admin → Proxy
-instances, the audit trail); users receive the class and who to ask, never log
-lines.
+Administrátoři vidí třídu a konec logu instance (Admin → Proxy instances,
+auditní záznam); uživatel dostane jen třídu chyby a informaci, na koho se
+obrátit, nikdy řádky logu.
 
-Limits
+Limity
 ------
 
-- A buffered (non-streaming) backend answer may be at most 16 MiB.
-- At most three MCP servers start at the same time in one worker process; others
-  wait up to ten seconds (``MCP_COLD_START_CONCURRENCY``, ``MCP_COLD_START_WAIT``).
-- Inside the aggregate, each backend has its own timeout of 10 seconds so one hung
-  server cannot stall ``tools/list`` for the whole composition. A server that fails
-  or does not answer in time is left out (:ref:`troubleshooting-no-tools`).
-- Server-sent-event answers are streamed without buffering
-  (``X-Accel-Buffering: no``). The standalone ``GET`` stream of Streamable HTTP is
-  answered ``405`` for stdio-implemented and Streamable HTTP servers; clients use
-  ``POST``.
+- Bufferovaná (nestreamovaná) odpověď backendu může mít nejvýše 16 MiB.
+- V jednom pracovním procesu startují současně nejvýše tři MCP servery; ostatní
+  čekají až deset sekund (``MCP_COLD_START_CONCURRENCY``,
+  ``MCP_COLD_START_WAIT``).
+- Uvnitř agregátu má každý backend vlastní časový limit 10 sekund, takže jeden
+  zaseknutý server nezablokuje ``tools/list`` celé kompozice. Server, který selže
+  nebo včas neodpoví, se vynechá (:ref:`troubleshooting-no-tools`).
+- Odpovědi typu server-sent events se posílají průběžně bez bufferování
+  (``X-Accel-Buffering: no``). Na samostatný ``GET`` stream protokolu Streamable
+  HTTP se u serverů implementovaných přes stdio i Streamable HTTP odpovídá
+  ``405``; klienti používají ``POST``.

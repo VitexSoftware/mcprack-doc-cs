@@ -1,61 +1,80 @@
-Odkaz na referenční příručku
-============================
+Přehled konfigurace
+===================
 
-Všechny nastavení jsou proměnné prostředí v ``/etc/mcprack/env`` (řádečky s hodnotami klíč=hodnota; hodnoty s mezerami nebo ``KEY=value`` jsou uvěřovány zadaným uvozovkami). Obnovte službu po změně: ``$``. Výchozí hodnoty jsou zahrnuty v závorkách.
-Jádro
-- Proměnná
+Všechna nastavení jsou proměnné prostředí v ``/etc/mcprack/env`` (řádky
+``KEY=value``; hodnoty s mezerami nebo ``$`` dejte do uvozovek). Po změně službu
+restartujte: ``sudo systemctl restart mcprack``. Výchozí hodnoty jsou uvedeny
+v závorkách.
 
-Význam
+Základ
 ------
 
 .. list-table::
    :header-rows: 1
    :widths: 34 66
 
-   * - Variable
-     - Meaning
+   * - Proměnná
+     - Význam
    * - ``SECRET_KEY``
-     - Signs sessions, relay tokens and reset links; keys the local secret store and
-       the audit mirror. At least 32 characters, no placeholder, or the service
-       refuses to start.
+     - Podepisuje relace, relay tokeny a odkazy pro obnovu hesla; slouží jako klíč
+       místního úložiště tajemství a zrcadla auditu. Musí mít alespoň 32 znaků a
+       nesmí to být zástupná hodnota, jinak služba odmítne nastartovat.
    * - ``SECRET_KEY_FALLBACKS``
-     - Comma-separated old keys that stay valid (:doc:`../howto/rotate-secret-key`)
+     - Staré klíče, které zůstávají platné, oddělené čárkou (:doc:`../howto/rotate-secret-key`)
    * - ``SQLALCHEMY_DATABASE_URI``
-     - Database (set by the installer; SQLite by default)
+     - Databáze (nastaví ji instalátor; výchozí je SQLite)
    * - ``PUBLIC_BASE_URL``
-     - Public address; used for reset links, OAuth metadata and as the accepted
-       ``Host``
+     - Veřejná adresa; používá se v odkazech pro obnovu hesla, v metadatech OAuth a
+       jako přijímaný ``Host``
    * - ``TRUSTED_HOSTS``
-     - Further accepted host names (comma separated)
+     - Další přijímaná jména hostitele (oddělená čárkou)
    * - ``GUNICORN_BIND``
-     - (``127.0.0.1:8912``) Where gunicorn listens; to change it per host see
-       :doc:`../howto/change-listen-address`
+     - (``127.0.0.1:8912``) Kde naslouchá gunicorn; jak to změnit pro konkrétní
+       hostitel, viz :doc:`../howto/change-listen-address`
    * - ``GUNICORN_THREADS``
-     - (``8``) Threads per worker
+     - (``8``) Počet vláken na worker
    * - ``SESSION_COOKIE_SECURE``
-     - (``true``) Set ``false`` only for plain-HTTP intranet installs
+     - (``true``) Na ``false`` nastavte jen u intranetových instalací po čistém HTTP
    * - ``SESSION_LIFETIME_SECONDS``
-     - (``28800``) Session length
+     - (``28800``) Délka relace
    * - ``MAX_CONTENT_LENGTH``
-     - (``2097152``) Request body limit
+     - (``2097152``) Limit velikosti těla požadavku
    * - ``DEMO_MODE``, ``DEMO_USERNAME``, ``DEMO_PASSWORD``
-     - Public demo mode (:doc:`../security/internet-checklist`)
+     - Režim veřejného dema (:doc:`../security/internet-checklist`)
 
-Accounts and sign-in
---------------------
+Branding
+--------
 
 .. list-table::
    :header-rows: 1
    :widths: 34 66
 
-   * - Variable
-     - Meaning
+   * - Proměnná
+     - Význam
+   * - ``MASCOT_IMAGE``
+     - (``/static/caterpillar-small.png``) Maskot v prázdných stavech a na
+       přihlašovacích stránkách. Hodnota se používá přímo jako ``<img src>``;
+       vlastní obrázek uložte do ``/usr/lib/mcprack/mcprack/static/`` a odkažte
+       se na něj jako ``/static/<soubor>``.
+   * - ``MASCOT_HERO_IMAGE``
+     - (``/static/caterpillar-hero.png``) Velký maskot na přihlašovací a chybové
+       stránce.
+
+Účty a přihlašování
+-------------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 66
+
+   * - Proměnná
+     - Význam
    * - ``PASSWORD_MIN_LENGTH``
      - (``12``)
    * - ``LOGIN_MAX_FAILURES``
-     - (``5``) per account and address
+     - (``5``) na účet a adresu
    * - ``LOGIN_ACCOUNT_MAX_FAILURES``, ``LOGIN_IP_MAX_FAILURES``
-     - (``50``, ``30``) per account, per address
+     - (``50``, ``30``) na účet, na adresu
    * - ``LOGIN_FAILURE_WINDOW_SECONDS``
      - (``900``)
    * - ``LOGIN_LOCK_BASE_SECONDS``, ``LOGIN_LOCK_MAX_SECONDS``
@@ -63,18 +82,18 @@ Accounts and sign-in
    * - ``LOGIN_THROTTLE_ENABLED``
      - (``true``)
    * - ``LOGIN_RATE_LIMIT``, ``PASSWORD_RESET_RATE_LIMIT``
-     - Flask-Limiter budgets per worker (``10 per minute;50 per hour``,
+     - Limity Flask-Limiteru na worker (``10 per minute;50 per hour``,
        ``5 per minute;20 per hour``)
    * - ``RATELIMIT_STORAGE_URI``
      - (``memory://``)
    * - ``LDAP_ENABLED``, ``LDAP_SERVER``, ``LDAP_BASE_DN``, ``LDAP_USER_OU``,
        ``LDAP_USER_FILTER``, ``LDAP_BIND_DN``, ``LDAP_BIND_PASSWORD``
-     - Directory settings (:doc:`../security/authentication`)
+     - Nastavení adresáře (:doc:`../security/authentication`)
    * - ``LDAP_STARTTLS``, ``LDAP_CA_FILE``, ``LDAP_TLS_VALIDATE``, ``LDAP_REQUIRED_GROUP``
-     - TLS and group restriction
+     - TLS a omezení na skupinu
    * - ``SMTP_HOST``, ``SMTP_PORT``, ``SMTP_USERNAME``, ``SMTP_PASSWORD``,
        ``SMTP_USE_TLS``, ``SMTP_FROM``
-     - Mail for password reset
+     - Pošta pro obnovu hesla
    * - ``PASSWORD_RESET_MAX_AGE_SECONDS``
      - (``3600``)
    * - ``MFA_REQUIRED_FOR_ADMINS``
@@ -82,107 +101,113 @@ Accounts and sign-in
    * - ``MFA_ISSUER``, ``MFA_PENDING_SECONDS``, ``MFA_RECOVERY_CODE_COUNT``
      - (``mcprack``, ``300``, ``10``)
    * - ``ADMIN_REAUTH_SECONDS``
-     - (``600``) Freshness window for dangerous admin actions; ``0`` = off
+     - (``600``) Jak čerstvé musí být potvrzení u nebezpečných akcí správce; ``0`` =
+       vypnuto
 
-Access, tokens and OAuth
-------------------------
+Přístup, tokeny a OAuth
+-----------------------
 
 .. list-table::
    :header-rows: 1
    :widths: 34 66
 
-   * - Variable
-     - Meaning
+   * - Proměnná
+     - Význam
    * - ``STRICT_SERVER_PERMISSIONS``
-     - (``true``) A user without grants sees no server
+     - (``true``) Uživatel bez udělených oprávnění nevidí žádný server
    * - ``PROXY_TOKEN_MAX_AGE_SECONDS``
-     - Lifetime of path tokens (unset = no expiry; fresh installs: 90 days)
+     - Životnost tokenů v cestě (nenastaveno = bez expirace; nové instalace: 90 dní)
    * - ``PROXY_BEARER_ENABLED``
-     - (``true``) Bearer relay route with ``proxy:access`` API tokens
+     - (``true``) Relay cesta s ověřením Bearer a API tokeny se scope
+       ``proxy:access``
    * - ``API_TOKEN_DEFAULT_EXPIRY_DAYS``
-     - (``90``) ``0`` = tokens do not expire by default
+     - (``90``) ``0`` = tokeny ve výchozím stavu neexpirují
    * - ``OVERRIDE_UNDECLARED_KEYS``
-     - (``credentials``) or ``any``
+     - (``credentials``) nebo ``any``
    * - ``OAUTH_ENABLED``
      - (``false``)
    * - ``OAUTH_ACCESS_TOKEN_EXPIRES``, ``OAUTH_REFRESH_TOKEN_EXPIRES``
-     - (``3600``, ``2592000``) seconds
+     - (``3600``, ``2592000``) sekund
    * - ``OAUTH_ALLOWED_REDIRECT_HOSTS``, ``OAUTH_ALLOWED_REDIRECT_PREFIXES``
-     - (``claude.ai,claude.com``, empty)
+     - (``claude.ai,claude.com``, prázdné)
    * - ``OAUTH_MAX_CLIENTS``, ``OAUTH_UNUSED_CLIENT_TTL_HOURS``,
        ``OAUTH_CLIENT_MIN_AGE_SECONDS``
      - (``500``, ``24``, ``900``)
    * - ``OAUTH_TOKEN_RATE_LIMIT``, ``OAUTH_REGISTER_RATE_LIMIT``
      - (``30 per minute``, ``10 per minute;100 per hour``)
 
-Servers, processes and policies
--------------------------------
+Servery, procesy a politiky
+---------------------------
 
 .. list-table::
    :header-rows: 1
    :widths: 34 66
 
-   * - Variable
-     - Meaning
+   * - Proměnná
+     - Význam
    * - ``FASTMCP_BIN``
-     - Path of ``fastmcp`` if it is not on ``PATH``
+     - Cesta k ``fastmcp``, pokud není v ``PATH``
    * - ``MCP_PROXY_HANDSHAKE_TIMEOUT``
-     - (``15``) Seconds a freshly started process has to answer ``initialize``
+     - (``15``) Kolik sekund má čerstvě spuštěný proces na odpověď na ``initialize``
    * - ``MCP_PROXY_USER_REQUEST_TIMEOUT_MAX``
-     - (``900``) Upper bound in seconds for the request timeout a user sets on a
-       server page (keep the reverse proxy's timeout at least as high)
+     - (``900``) Horní mez (v sekundách) časového limitu požadavku, který si uživatel
+       nastaví na stránce serveru (limit reverzní proxy ponechte alespoň stejně
+       vysoký)
    * - ``MCP_COLD_START_CONCURRENCY``, ``MCP_COLD_START_WAIT``
-     - (``3``, ``10``) Servers starting at once per worker; seconds to wait for a slot
+     - (``3``, ``10``) Počet současně startujících serverů na worker; kolik sekund
+       čekat na volné místo
    * - ``MCP_CHILD_ENV_ALLOW``
-     - Extra variable names a started process may inherit (secrets are never allowed)
+     - Další názvy proměnných, které smí spuštěný proces zdědit (tajemství nikdy)
    * - ``ALLOWED_COMMAND_DIRS``
-     - Strict command allowlist (empty = off)
+     - Striktní seznam povolených příkazů (prázdné = vypnuto)
    * - ``COMMAND_ALLOW_VOLATILE_DIRS``
-     - (``false``) Allow commands in ``/tmp`` etc. (development)
+     - (``false``) Povolit příkazy v ``/tmp`` apod. (vývoj)
    * - ``BACKEND_ALLOW_LINK_LOCAL``
-     - (``false``) Allow link-local backend URLs
+     - (``false``) Povolit link-local URL backendů
    * - ``INSTALL_REQUIRE_PINNED``, ``INSTALL_ALLOW_SOURCE_BUILDS``
-     - (``true``, ``false``) Package installer rules
+     - (``true``, ``false``) Pravidla instalátoru balíčků
 
-Secrets
--------
+Tajemství
+---------
 
 .. list-table::
    :header-rows: 1
    :widths: 34 66
 
-   * - Variable
-     - Meaning
+   * - Proměnná
+     - Význam
    * - ``BW_SERVER``, ``BW_CLIENTID``, ``BW_CLIENTSECRET``, ``BW_PASSWORD``
-     - Vaultwarden connection; empty ``BW_SERVER`` = local encrypted store
+     - Připojení k Vaultwardenu; prázdný ``BW_SERVER`` = místní šifrované úložiště
    * - ``BW_ITEM_PREFIX``
      - (``MCP-``)
    * - ``BW_BIN``
      - (``/usr/bin/bw``)
    * - ``BW_COMMAND_TIMEOUT``, ``BW_LOCK_TIMEOUT``, ``BW_ENV_CACHE_TTL``
-     - (``12``, ``20``, ``60``) seconds. Saving a secret in mcprack clears its
-       cache entry, so a long ``BW_ENV_CACHE_TTL`` (e.g. ``3600``) is safe and
-       saves ``bw`` calls.
+     - (``12``, ``20``, ``60``) sekund. Uložení tajemství v mcpracku smaže jeho
+       položku z mezipaměti, takže dlouhý ``BW_ENV_CACHE_TTL`` (např. ``3600``) je
+       bezpečný a šetří volání ``bw``.
    * - ``BW_ENV_CACHE_STALE_GRACE``
-     - (``86400``) seconds. When Vaultwarden cannot be asked (lock wait exceeded,
-       ``bw`` timed out, server down), credentials that expired at most this long
-       ago are still used instead of failing the request. ``0`` turns this off.
+     - (``86400``) sekund. Když se Vaultwardenu nelze zeptat (překročené čekání na
+       zámek, ``bw`` vypršel časový limit, server neběží), použijí se místo selhání
+       požadavku přihlašovací údaje, které expirovaly nejvýše před touto dobou.
+       ``0`` to vypíná.
 
-Audit and monitoring
---------------------
+Audit a monitoring
+------------------
 
 .. list-table::
    :header-rows: 1
    :widths: 34 66
 
-   * - Variable
-     - Meaning
+   * - Proměnná
+     - Význam
    * - ``AUDIT_RETENTION_DAYS``
      - (``90``)
    * - ``AUDIT_MIRROR_ENABLED``, ``AUDIT_MIRROR_STDERR``
      - (``true``, ``true``)
    * - ``AUDIT_LOG_FILE``
-     - Unset: ``/var/log/mcprack/audit.log`` if writable; a path; or ``off``
+     - Nenastaveno: ``/var/log/mcprack/audit.log``, je-li zapisovatelný; dále cesta,
+       nebo ``off``
    * - ``MONITORING_TOKEN``, ``MONITORING_USER_ID``, ``MONITORING_CACHE_TTL``
      - ``/health/servers`` (:doc:`../howto/monitoring`)
    * - ``OTEL_ENABLED``, ``OTEL_EXPORTER_OTLP_ENDPOINT``, ``OTEL_SERVICE_NAME``,

@@ -1,73 +1,74 @@
-Ochrana dvoufaktorová
+Dvoufaktorové ověření
 =====================
 
-Každé účetě - lokální nebo LDAP - může ochránit své přihlašování kódem časové jednorázové ověřování (TOTP, RFC 6238: FreeOTP, Aegis, Google Authenticator nebo jakýkoliv ověřovací aplikace). **Správci musí to mít.**
+Každý účet — lokální i z LDAP — může přihlášení chránit jednorázovým časovým
+kódem (TOTP, RFC 6238: FreeOTP, Aegis, Google Authenticator nebo jakákoli
+ověřovací aplikace). **Administrátoři ho mít musí.**
+
 Přihlášení
-Pokud je dvoufaktorová ochrana zapnutá, přihlášení má dva kroky: heslo, poté šestidigitový kód (nebo jeden z kódů pro zotavení). Správné heslo se bez ohledu na to nezahajuje sezenzí. Mezi nimi trvá ``MFA_PENDING_SECONDS`` (300) sekund a je zrušeno, pokud se účet změní.
+----------
 
-Kód se používá jednou: časový krok posledního přijatého kódu je zaznamenán atomicky, takže stejný kód se nepodaří zopakovat během jeho platnosti.
--------------------------------------------------------------------------------------------------------------------------------------------------
+Se zapnutým dvoufaktorovým ověřením má přihlášení dva kroky: heslo a potom
+šestimístný kód (nebo jeden ze záložních kódů). Samotné správné heslo relaci
+nevytvoří. Mezikrok trvá nejvýše ``MFA_PENDING_SECONDS`` (300) a zruší se, pokud
+se mezitím účet změní.
 
-Neplatné kódy se počítají jako stejně jako neplatné hesla. Správné heslo *nebož* dokončené přihlášení, takže jeho zobrazení nevymaže počítadla – jinak by kdo ví celé heslo mohl zkoušet kód bez omezení.
-Kódy pro zotavení jsou jednorázové. Jejich zadání nebo zvolení se vždy podaří.
+- Kód funguje **jednou**: časový krok posledního přijatého kódu se atomicky
+  zaznamená, takže stejný kód nelze v době jeho platnosti použít znovu.
+- Špatné kódy se započítávají do stejného zablokování jako špatná hesla. Správné
+  heslo *není* dokončené přihlášení, takže počítadla nenuluje — jinak by ten, kdo
+  zná heslo, mohl kód hádat bez omezení.
+- Záložní kódy jsou na jedno použití. Na velikosti písmen ani mezerách při
+  zadávání nezáleží.
+
 Nastavení
-Nabídka uživatele → *Dvojfaktorová ochrana* → *Nastavení*:
+---------
 
-- A code works **once**: the time step of the last accepted code is recorded
-  atomically, so the same code cannot be replayed within its validity.
-- Wrong codes count toward the same lock-out as wrong passwords. A correct
-  password is *not* a finished sign-in, so it does not clear the counters —
-  otherwise whoever knows the password could guess the code without limit.
-- Zrušení, nové kódy pro zotavení
+Uživatelské menu → *Two-factor authentication* → *Set up*:
 
-Oba kroky potřebují aktuální heslo **a** kód a jsou auditovány. Správci nemohou to zrušit.
-------------------------------------------------------------------------------------------
+1. Potvrďte heslo.
+2. Zobrazený klíč zadejte do ověřovací aplikace (časový, šest číslic), nebo
+   importujte adresu ``otpauth://`` uvedenou pod ním. QR kód není k dispozici.
+3. Zadejte kód, který aplikace ukazuje.
+4. Uložte si **deset záložních kódů**, které se zobrazí jen jednou.
 
-Povinné pro správců
+Dokud kód nepotvrdíte, nic se nezapne, takže nedokončené nastavení nikdy nikoho
+nezablokuje. Zapnutím se ukončí *ostatní* relace účtu.
 
-1. Confirm your password.
-2. Enter the displayed key into your authenticator app (time-based, six digits),
-   or import the ``otpauth://`` address shown below it. There is no QR code.
-3. Zrušení končí sezenzím uživatele a je auditováno (``mfa_change``).
-4. Uložení
-
-Společný klíč je šifrovaný pomocí hierarchie klíčů lokálního úložiště tajných klíčů (``SECRET_KEY`` a ``SECRET_KEY_FALLBACKS``). Kódy pro zotavení jsou uloženy pouze jako hashe s klíčem. Volby: ``MFA_ISSUER`` (jméno zobrazené v aplikaci), ``MFA_PENDING_SECONDS``, ``MFA_RECOVERY_CODE_COUNT``.
-locks anybody out. Switching it on ends the account's *other* sessions.
-
-Turning it off, new recovery codes
-----------------------------------
-
-Both need the current password **and** a code, and are audited. Administrators
-cannot turn it off.
-
-Required for administrators
+Vypnutí a nové záložní kódy
 ---------------------------
 
-``MFA_REQUIRED_FOR_ADMINS`` (default ``true``). An administrator without a second
-factor is sent to the set-up page instead of the admin area, and the admin REST API
-answers ``403`` with the code ``mfa_required`` to their browser session. They also
-cannot create an API token that reaches the admin API (an unrestricted token, or a
-scope starting ``admin:``). API tokens that already exist are not asked for a
-code. The public demo is exempt.
+Obojí vyžaduje současné heslo **i** kód a zapisuje se do auditu. Administrátoři
+ověření vypnout nemohou.
 
-If a user loses the device and the recovery codes
--------------------------------------------------
+Povinné pro administrátory
+--------------------------
 
-An administrator resets the factor: *Admin → Users → Reset two-factor
-authentication*, or ``POST /api/v1/admin/users/{id}/mfa-reset``. A locked-out
-administrator uses the server:
+``MFA_REQUIRED_FOR_ADMINS`` (výchozí ``true``). Administrátor bez druhého faktoru
+je místo administrace přesměrován na stránku nastavení a administrátorské REST
+API odpovídá jeho relaci v prohlížeči ``403`` s kódem ``mfa_required``. Nemůže
+také vytvořit API token s přístupem k administrátorskému API (neomezený token
+nebo scope začínající ``admin:``). Po již existujících API tokenech se kód
+nevyžaduje. Veřejné demo je z pravidla vyňato.
+
+Když uživatel přijde o zařízení i záložní kódy
+----------------------------------------------
+
+Administrátor faktor resetuje: *Admin → Users → Reset two-factor
+authentication*, nebo ``POST /api/v1/admin/users/{id}/mfa-reset``. Zablokovaný
+administrátor použije server:
 
 .. code-block:: bash
 
    sudo mcprack user mfa-status alice
    sudo mcprack user mfa-reset alice
 
-A reset ends the user's sessions and is audited (``mfa_change``).
+Reset ukončí relace uživatele a zapíše se do auditu (``mfa_change``).
 
-Storage
+Uložení
 -------
 
-The shared secret is encrypted with the key hierarchy of the local secret store
-(``SECRET_KEY`` and ``SECRET_KEY_FALLBACKS``). Recovery codes are stored only as
-keyed hashes. Options: ``MFA_ISSUER`` (the name shown in the app),
+Sdílené tajemství se šifruje hierarchií klíčů lokálního úložiště tajemství
+(``SECRET_KEY`` a ``SECRET_KEY_FALLBACKS``). Záložní kódy se ukládají jen jako
+hashe s klíčem. Volby: ``MFA_ISSUER`` (název zobrazený v aplikaci),
 ``MFA_PENDING_SECONDS``, ``MFA_RECOVERY_CODE_COUNT``.

@@ -133,6 +133,7 @@ Obsah
 
    howto/register-server
    howto/grant-access
+   howto/multiple-instances
    howto/connect-claude-code
    howto/connect-other-clients
    howto/connect-multiflexi-llm

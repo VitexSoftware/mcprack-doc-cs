@@ -1,62 +1,62 @@
-Nastavení pro příkazy, URLy a instalace
-=======================================
+Politiky pro příkazy, URL a instalace
+=====================================
 
-Registrováný server běží nebo se kontaktuje hostem mcprack. Pouze správci registrují servery, ale potřebný je právě správce, takže přímé zneužití je zavřeno.
+Registrovaný server spouští nebo kontaktuje stroj s mcprackem. Servery registrují
+jen administrátoři, ale právě administrátorský účet útočník chce, proto jsou
+zřejmá zneužití zavřená.
+
 Příkazy
-Vždy odmítnuté, pokud je server uložen *a* pokud je jeho proces spuštěn (tedy řádek napsaný přímo do databáze se neunikne):
+-------
 
-příkaz v `/tmp`, `/var/tmp`, `/dev/shm`, `/run/user`, `/proc` nebo
-------------------------------------------------------------------
+Vždy se odmítnou, a to při uložení serveru **i** při spuštění jeho procesu (takže
+je neobejde ani záznam zapsaný přímo do databáze):
 
-  `/dev` — hodnoceno podle normalizované cesty (`/usr/bin/../../tmp/x` je `/tmp/x`)
-  a na kam skutečně vede symbolická odkaz;
+- příkaz v ``/tmp``, ``/var/tmp``, ``/dev/shm``, ``/run/user``, ``/proc`` nebo
+  ``/dev`` — posuzuje se normalizovaná cesta (``/usr/bin/../../tmp/x`` je
+  ``/tmp/x``) i to, kam skutečně vede symbolický odkaz;
+- relativní cesta obsahující ``/``;
+- příkaz s nulovým bajtem nebo koncem řádku.
 
-- a command in ``/tmp``, ``/var/tmp``, ``/dev/shm``, ``/run/user``, ``/proc`` or
-  ``/dev`` — judged on the normalised path (``/usr/bin/../../tmp/x`` is ``/tmp/x``)
-  and on where a symbolic link really leads;
-- Režim s nízkou chybovou tolerance
-- Nastavení tohoto (oddělované čárkami nebo tečkou oddělenými absolutní adresy) umožňuje příkazu se nacházet ve jednom z nich; neupravené jméno jako `uvx` je vyhledáno na `PATH` nejprve. Zahrněte `/var/lib/mcprack/instaly` pokud používáte instalační balíček.
+``COMMAND_ALLOW_VOLATILE_DIRS=true`` první pravidlo ruší pro účely vývoje.
 
-   Seznam povolených adres nemůže zabezpečit sami sebou bezpečný příkaz: `/usr/bin` obsahuje také shellové prostředí a interpretery. Pouze zabrání předání zatíženého balíčku; nezaměňuje to důvěřování serverům, které registrujete.
-
-URLy
-~~~~
+Přísný režim
+~~~~~~~~~~~~
 
 .. code-block:: bash
 
    ALLOWED_COMMAND_DIRS=/usr/bin,/usr/local/bin,/var/lib/mcprack/installs
 
-Adresa serveru musí být `http` nebo `https`, musí nemít přihlašovací údaje (by byly uloženy a zaznamenány ve jasném textu), a nemusí ukazovat:
-adresy lokálního sítě (`169.254.0.0/16`, `fe80::/10`) — kde žijí služby metadata cloudu — v libovolné verzi, jakou akceptuje rozesívač (`2852039166`, `0xa9fea9fe`, `::ffff:169.254.169.254`);
-adresy služeb metadata cloudu;
+Je-li nastaveno (absolutní adresáře oddělené čárkou nebo dvojtečkou), musí příkaz
+ležet v některém z nich; holé jméno jako ``uvx`` se nejprve vyhledá v ``PATH``.
+Používáte-li instalátor balíčků, přidejte ``/var/lib/mcprack/installs``.
 
 .. important::
 
-   A directory allowlist cannot make a command safe by itself: ``/usr/bin`` also
-   holds shells and interpreters. It keeps a *dropped payload* out; it does not
-   replace trusting the servers you register.
+   Seznam povolených adresářů sám příkaz bezpečným neudělá: ``/usr/bin``
+   obsahuje i shelly a interpretry. Zabrání spuštění *podstrčeného souboru*;
+   nenahrazuje důvěru v servery, které registrujete.
 
-Ověřování uživatele
--------------------
+URL
+---
 
-Viz :doc:`../concepts/access-control`. Názvy zpracovávající procesy jsou vždy odmítnuty; překrytí údajů představuje zadržení šifrového klíče.
-Instalátor
+URL serveru musí být ``http`` nebo ``https``, nesmí obsahovat přihlašovací údaje
+(uložily by se a zapsaly do logů v čitelné podobě) a nesmí mířit na:
 
-- link-local addresses (``169.254.0.0/16``, ``fe80::/10``) — where cloud metadata
-  services live — in any spelling the resolver accepts (``2852039166``,
-  ``0xa9fea9fe``, ``::ffff:169.254.169.254``);
-- (:doc:`../concepts/relay-and-tokens`), odpověď upravená v bufferu je omezena na 16 MiB a maximálně tři servery spouští současně za pracovníkem.
-- ``0.0.0.0`` / ``::`` and multicast.
+- link-local adresy (``169.254.0.0/16``, ``fe80::/10``) — tam běží služby
+  cloudových metadat — v jakémkoli zápisu, který resolver přijme
+  (``2852039166``, ``0xa9fea9fe``, ``::ffff:169.254.169.254``);
+- názvy hostitelů cloudových metadat;
+- ``0.0.0.0`` / ``::`` a multicast.
 
-The check runs at registration and again at the moment the relay connects, so a
-server saved earlier is covered too. ``BACKEND_ALLOW_LINK_LOCAL=true`` allows
-link-local backends.
+Kontrola proběhne při registraci a znovu v okamžiku, kdy se relé připojuje, takže
+pokrývá i dříve uložené servery. ``BACKEND_ALLOW_LINK_LOCAL=true`` link-local
+backendy povolí.
 
 .. note::
 
-   Host *names* are not resolved when checked, so a name that resolves to a
-   forbidden address later is not caught (DNS rebinding). Combine the policy with an
-   egress filter for the ``mcprack`` user:
+   *Jména* hostitelů se při kontrole nepřekládají, takže jméno, které se později
+   přeloží na zakázanou adresu, se nezachytí (DNS rebinding). Politiku doplňte
+   filtrem odchozího provozu pro uživatele ``mcprack``:
 
    .. code-block:: text
 
@@ -68,23 +68,23 @@ link-local backends.
         }
       }
 
-Per-user overrides
-------------------
+Hodnoty přepsané uživatelem
+---------------------------
 
-See :doc:`../concepts/access-control`. Process-altering names are always refused; an
-endpoint override withholds the shared secrets.
+Viz :doc:`../concepts/access-control`. Názvy měnící chování procesu se odmítají
+vždy; přepsání endpointu zadrží sdílená tajemství.
 
-The installer
--------------
+Instalátor
+----------
 
-*Admin → Install* takes registry package names only (no URLs, paths or VCS
-references), runs without a shell, requires an exact version
-(``INSTALL_REQUIRE_PINNED``), installs wheels only for pip
-(``INSTALL_ALLOW_SOURCE_BUILDS``) and never runs npm lifecycle scripts.
+*Admin → Install* přijímá jen názvy balíčků z registru (žádné URL, cesty ani
+odkazy na VCS), běží bez shellu, vyžaduje přesnou verzi
+(``INSTALL_REQUIRE_PINNED``), u pipu instaluje jen wheely
+(``INSTALL_ALLOW_SOURCE_BUILDS``) a nikdy nespouští skripty životního cyklu npm.
 
-Relay limits
-------------
+Limity relé
+-----------
 
-Only protocol headers cross the relay in both directions
-(:doc:`../concepts/relay-and-tokens`), a buffered answer is limited to 16 MiB and
-at most three servers start at the same time per worker.
+Oběma směry procházejí relé jen hlavičky protokolu
+(:doc:`../concepts/relay-and-tokens`), bufferovaná odpověď je omezena na 16 MiB a
+v jednom pracovním procesu startují současně nejvýše tři servery.

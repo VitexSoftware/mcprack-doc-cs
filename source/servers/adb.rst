@@ -1,27 +1,30 @@
-MCP server pro řízení **Android telefonu přes ADB**: hovory, SMS, kontakty, aplikace, interakce s obrazovkou a médii. Založený na plug-inu `phone-mcp`. Doprovodný balíček: `mcprack-mcp-server-adb`. Binář: `/usr/bin/mcp-server-adb`.
-=======================================================================================================================================================================================================================================
+mcp-server-adb
+==============
 
-An MCP server that controls an **Android phone over ADB**: calls, text messages, contacts, apps, screen interaction and media. Based on the ``phone-mcp`` plugin. Companion package: ``mcprack-mcp-server-adb``. Binary: ``/usr/bin/mcp-server-adb``.
+MCP server, který přes **ADB ovládá telefon s Androidem**: hovory, textové
+zprávy, kontakty, aplikace, práci s obrazovkou a média. Vychází z pluginu
+``phone-mcp``. Doprovodný balíček: ``mcprack-mcp-server-adb``. Program:
+``/usr/bin/mcp-server-adb``.
 
 .. code-block:: bash
 
    sudo apt install mcprack-mcp-server-adb
 
-sudo apt install mcprack-mcp-server-adb
----------------------------------------
+Konfigurace
+-----------
 
 .. list-table::
    :header-rows: 1
    :widths: 34 10 56
 
-   * - Variable
-     - Required
-     - Meaning
+   * - Proměnná
+     - Povinná
+     - Význam
    * - ``(none)``
-     - no
-     - No variables; the server talks to the first device that ``adb`` sees
+     - ne
+     - Žádné proměnné; server komunikuje s prvním zařízením, které ``adb`` vidí
 
-Vyplňte `<SECRET_VARIABLE>` proměnnou tajného klíče ze tabulky.
+Registrace:
 
 .. code-block:: bash
 
@@ -29,15 +32,21 @@ Vyplňte `<SECRET_VARIABLE>` proměnnou tajného klíče ze tabulky.
    sudo mcprack server edit mcp-server-adb --add-secret-key <SECRET_VARIABLE>
    sudo mcprack secret set mcp-server-adb <SECRET_VARIABLE>
 
+``<SECRET_VARIABLE>`` nahraďte postupně každou tajnou proměnnou z tabulky.
+
 Nástroje
+--------
 
-Hovory a SMS: `call_number`, `end_call`, `receive_incoming_call`, `send_text_message`, `receive_text_messages`, `get_sent_messages`.
-------------------------------------------------------------------------------------------------------------------------------------
-
-- Kontakty: `get_contacts`, `create_contact`.
-- Aplikace a obrazovka: `list_installed_apps`, `launch_app_activity`, `terminate_app`, `get_current_window`, `analyze_screen`, `interact_with_screen`, `open_url`, `play_media`, `set_alarm`, `start_screen_recording`.
--    Tento server nemá switch pro čtení. Hovory, SMS a interakce s obrazovkou se provádí na skutečném telefonu; připojte pouze zařízení, které chcete, aby kontroloval asistent, a povolení ladění USB použijte jen pro toto zařízení.
+- Hovory a zprávy: ``call_number``, ``end_call``, ``receive_incoming_call``,
+  ``send_text_message``, ``receive_text_messages``, ``get_sent_messages``.
+- Kontakty: ``get_contacts``, ``create_contact``.
+- Aplikace a obrazovka: ``list_installed_apps``, ``launch_app_activity``,
+  ``terminate_app``, ``get_current_window``, ``analyze_screen``,
+  ``interact_with_screen``, ``open_url``, ``play_media``, ``set_alarm``,
+  ``start_screen_recording``.
 
 .. warning::
 
-   This server has no read-only switch. Calling, texting and screen interaction act on the real phone; connect only a device you are willing to let the assistant control, and enable USB debugging only for that device.
+   Tento server nemá přepínač režimu jen pro čtení. Volání, psaní zpráv a práce
+   s obrazovkou se dějí na skutečném telefonu; připojujte jen zařízení, které jste
+   ochotni nechat asistenta ovládat, a ladění přes USB zapněte jen na něm.

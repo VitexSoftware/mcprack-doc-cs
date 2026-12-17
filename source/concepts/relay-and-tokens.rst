@@ -1,147 +1,145 @@
-Přeložení celého souboru reStructuredText do češtiny:
-=====================================================
+Agregovaný endpoint a jednotlivá relé
+=====================================
 
-Řadičový bod a jednotlivé přesměrovatele
-Výchozí generované konfigurace klienta obsahují jeden URL k rapidnímu složení FastMCP pro každého uživatele. Poskytuje nástroje, zdroje a upozornění od aktuálně vybraného, povoleného a dovoleného serveru. Komponenty jsou vymezeny názvem serveru.
-Použijte ``?mode=servers`` na ``/download/<client>``, ``/view/<client>`` a ``GET /api/v1/me/config/{client}``, nebo ``--per-server`` na ``mcprack user config show|download``, aby se vydal jeden URL přesměrovatele na každý vybraný server místo toho. Každý server také má vlastní URL přesměrovatele na svém detailním kartě, pokud uživatel může přístup a jej vybral.
-Řadičový cesta token (výchozí)
+Generované konfigurace klientů ve výchozím stavu obsahují jednu URL kompozice
+FastMCP pro daného uživatele. Zpřístupňuje nástroje, zdroje a prompty ze serverů,
+které má uživatel právě vybrané, zapnuté a povolené. Komponenty jsou rozlišeny
+jmennými prostory podle názvu serveru.
 
-Token je podepsán a omezen na jeden uživatele. Je to oprávnění, takže soubor, který obsahuje jeho hodnotu, by měl být zachován jako heslo. Tokens mají verzi: ``mcprack user revoke-tokens`` a zablokování účtu zneplatní je. ``PROXY_TOKEN_MAX_AGE_SECONDS`` poskytuje tokenům platnost.
-Formáty klientů ``claude``, ``cursor``, ``copilot`` a ``vscode`` používají tuto formu.
-Řadičový Bearer URL
-Oprávnění je jedno z:
-**osobní API token** se scopem ``proxy:access`` (vždy k dispozici, ``PROXY_BEARER_ENABLED=true``), nebo
+Pokud chcete místo toho jednu URL relé na každý vybraný server, přidejte
+``?mode=servers`` k ``/download/<client>``, ``/view/<client>`` a
+``GET /api/v1/me/config/{client}``, nebo ``--per-server`` k
+``mcprack user config show|download``. Každý server má také vlastní URL relé na
+své kartě, pokud k němu uživatel má přístup a vybral si ho.
 
-**OAuth token přístupový**, který vydá mcprack, když ``OAUTH_ENABLED=true`` (:doc:`../howto/enable-oauth`).
------------------------------------------------------------------------------------------------------------
+Agregát s tokenem v cestě (výchozí)
+-----------------------------------
 
 .. code-block:: text
 
   https://mcprack.example.com/proxy/mcp/aggregate/<token>
 
-Formáty klientů ``claude-code`` používají tuto formu: URL může být zveřejněn proto, že obsahuje žádnou tajnou informaci.
-Jednotlivé URL serverů
-Detail karty serveru ukazuje umožněný, povolený a vybraný serverův URL:
-První formu používá podepsaný token na každém serveru; druhý používá Bearer oprávnění. Obě trasy kontrolují uživatele současné oprávnění a výběr. Proces složení také se připojuje k těmto přesměrovatelům, takže základní oprávnění zůstávají serverní.
+Token je podepsaný a platí pro jednoho uživatele. *Je* to přihlašovací údaj,
+takže se souborem, který ho obsahuje, zacházejte jako s heslem. Tokeny mají
+verzi: ``mcprack user revoke-tokens`` i zablokování účtu je zneplatní.
+``PROXY_TOKEN_MAX_AGE_SECONDS`` dává novým tokenům omezenou životnost.
 
-Bez oprávnění agregovaná trasa odpovídá `401` s ``401``. Při povoleném OAuth je dostupné Protected Resource Metadata na ``WWW-Authenticate: Bearer``.
-Řadičový endpoint
+Tento tvar používají formáty klientů ``claude``, ``cursor``, ``copilot`` a
+``vscode``.
 
-Při povoleném OAuth mohou AI klienti použít:
---------------------------------------------
+Agregovaná URL s Bearer údajem
+------------------------------
 
 .. code-block:: text
 
   https://mcprack.example.com/proxy/mcp/aggregate
    Authorization: Bearer <credential>
 
-Toto je řídicí řídicí body MCP. Nezveřejňuje nástroje z vybraných MCP serverů; nástroje spravují mcprack. Dostupné je v ``/.well-known/oauth-protected-resource/proxy/mcp/aggregate``. Browser session cookies nejsou úmyslně přijímány.
+Údajem je jedno z:
 
-- a **personal API token** with the scope ``proxy:access`` (always available,
-  ``PROXY_BEARER_ENABLED=true``), or
-- an **OAuth access token** issued by mcprack when ``OAUTH_ENABLED=true``
+- **osobní API token** se scope ``proxy:access`` (dostupné vždy,
+  ``PROXY_BEARER_ENABLED=true``), nebo
+- **přístupový token OAuth** vydaný mcprackem při ``OAUTH_ENABLED=true``
   (:doc:`../howto/enable-oauth`).
 
-``claude-code`` pro administrátorské změny.
-OAuth oprávnění nikdy nedají administrátorská oprávnění. Autentizovaný účet musí již být administrátorem před zobrazením odpovídajících nástrojů. Viz :doc:`../howto/manage-with-ai-agent`.
+Tento tvar používá formát ``claude-code``: URL lze uložit do repozitáře, protože
+neobsahuje žádné tajemství.
 
-API tokeny
-----------
+URL jednotlivých serverů
+------------------------
 
-Uživatelé vytváří tokeny pod *API tokeny* nebo pomocí ``mcprack:admin:write``. Token má název, oprávnění a lhůtu (90 dní pokud nepožádejte o jinou platnost). Je uložen pouze jeho hash; hodnota je zobrazena jednou. Token vytvořený jiným tokenem může nikdy být silnější nebo delší životný než jeho vytvořitel.
+Karta serveru ukazuje URL povoleného, zapnutého a vybraného serveru:
 
 .. code-block:: text
 
   https://mcprack.example.com/proxy/mcp/<token>/<server_id>
   https://mcprack.example.com/proxy/mcp/<server_id>
 
-The first form uses a signed per-server token; the second uses a Bearer
-credential. Both routes recheck the user's current permission and selection.
-The composition process also connects to these relays, so backend credentials
-Číst vlastní profil uživatele
+První tvar používá podepsaný token pro daný server, druhý Bearer údaj. Obě cesty
+znovu ověřují aktuální oprávnění i výběr uživatele. Na tato relé se připojuje
+i kompoziční proces, takže přihlašovací údaje backendů zůstávají na serveru.
 
-Without a credential the aggregate route answers ``401`` with
-``WWW-Authenticate: Bearer``. With OAuth enabled, Protected Resource Metadata is
-available at ``/.well-known/oauth-protected-resource/proxy/mcp/aggregate``.
+Bez přihlašovacího údaje odpovídá agregovaná cesta ``401`` s hlavičkou
+``WWW-Authenticate: Bearer``. Při zapnutém OAuth jsou metadata chráněného zdroje
+dostupná na ``/.well-known/oauth-protected-resource/proxy/mcp/aggregate``.
 
-Změnit volby uživatele
-----------------------
+Endpoint pro správu
+-------------------
 
-- ``selections:manage``
+Při zapnutém OAuth mohou AI klienti používat:
 
 .. code-block:: text
 
   https://mcprack.example.com/mcp/management
    Authorization: Bearer <OAuth management token>
 
-Změnit přepsatové přesměrovatele uživatele
-- ``overrides:manage``
-Číst generovanou konfiguraci uživatele
-- ``config:read``
+Jde o řídicí MCP endpoint. Nezpřístupňuje nástroje vybraných MCP serverů; jeho
+nástroje spravují samotný mcprack. Metadata jsou na
+``/.well-known/oauth-protected-resource/mcp/management``. Cookies relace
+z prohlížeče se záměrně nepřijímají.
 
-Vytvářet a zrušovat tokeny
+Scopes pro správu:
 
-- - ``mcprack:read``
-- Použít agregovaný nebo individuální přesměrovatele Bearer trasu
-- - ``proxy:access`` / ``admin:read``
-- Volat administrátorskou API (pouze administrátoři)
+- ``mcprack:read`` pro profil, katalog a generovanou konfiguraci;
+- ``mcprack:manage`` pro odběry a osobní konfiguraci;
+- ``mcprack:admin:read`` pro administrátorské operace jen pro čtení;
+- ``mcprack:admin:write`` pro administrátorské změny.
 
-OAuth scopes never grant administrator status. The authenticated account must
-already be an administrator before the corresponding tools appear. See
+OAuth scopes nikdy neudělují roli administrátora. Ověřený účet už musí být
+administrátorem, jinak se příslušné nástroje vůbec neobjeví. Viz
 :doc:`../howto/manage-with-ai-agent`.
 
-Tato seznam oprávnění protokolovaná osobní tokeny také chrání řídicí endpoint, pokud MCP klient používá pevný Bearer token místo provedení OAuth. Vyberte ``*``, ``servers:read``, ``selections:manage`` a ``overrides:manage`` pro normální ovládání uživatele a přidejte odpovídající ``config:read`` oprávnění jen pro administrátora.
------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+API tokeny
+----------
 
-Users create tokens under *API tokens* or with ``POST /api/v1/tokens``. A token has
-a name, scopes and an expiry (90 days unless you ask for another lifetime). Only
-its hash is stored; the value is shown once. A token created by another token can
-never be more powerful or longer-lived than its creator.
+Uživatelé vytvářejí tokeny v *API tokens* nebo přes ``POST /api/v1/tokens``. Token
+má název, scopes a dobu platnosti (90 dní, pokud nezvolíte jinou). Ukládá se jen
+jeho hash; hodnota se zobrazí jednou. Token vytvořený jiným tokenem nikdy nemůže
+být mocnější ani platit déle než ten, kterým byl vytvořen.
 
 .. list-table::
    :header-rows: 1
    :widths: 25 75
 
    * - Scope
-     - Allows
+     - Dovoluje
    * - ``profile:read``
-     - Read the user's own profile
+     - Číst vlastní profil
    * - ``servers:read``
-     - List the servers visible to the user
+     - Vypsat servery viditelné uživateli
    * - ``selections:manage``
-     - Change the user's server selection
+     - Měnit výběr serverů
    * - ``overrides:manage``
-     - Change the user's credential overrides
+     - Měnit vlastní přihlašovací údaje
    * - ``config:read``
-     - Read the user's generated client configuration
+     - Číst vygenerovanou konfiguraci klienta
    * - ``tokens:manage``
-     - Create and revoke tokens
+     - Vytvářet a rušit tokeny
    * - ``proxy:access``
-     - Use the aggregate or individual Bearer relay route
+     - Používat agregované nebo jednotlivé Bearer relé
    * - ``admin:read`` / ``admin:write``
-     - Call the admin REST API (administrators only)
-   * - ``*``, or no scope list
-     - Unrestricted
+     - Volat administrátorské REST API (jen administrátoři)
+   * - ``*`` nebo žádný seznam scopes
+     - Bez omezení
 
-These personal token scopes also protect the management endpoint when the MCP
-client sends a fixed Bearer token instead of performing OAuth. Choose
-``servers:read``, ``selections:manage``, ``overrides:manage`` and ``config:read``
-for normal user control, and add the relevant ``admin:*`` scope only for an
-administrator.
+Stejné scopes osobních tokenů chrání i endpoint pro správu, pokud MCP klient
+posílá pevný Bearer token místo průchodu OAuth. Pro běžnou uživatelskou správu
+zvolte ``servers:read``, ``selections:manage``, ``overrides:manage`` a
+``config:read``; odpovídající scope ``admin:*`` přidejte jen administrátorovi.
 
 .. warning::
 
-   A token that reaches the admin API is a credential outside the second factor.
-   An administrator who has not yet set up two-factor authentication — or whose
-   session needs fresh re-authentication — cannot create one.
+   Token s přístupem k administrátorskému API je přihlašovací údaj mimo druhý
+   faktor. Administrátor, který ještě nemá nastavené dvoufaktorové ověření — nebo
+   jehož relace vyžaduje čerstvé opětovné ověření — takový token vytvořit nemůže.
 
-Headers that cross the relay
-----------------------------
+Hlavičky procházející relé
+--------------------------
 
-Towards the backend only protocol headers are sent (``Accept``, ``Content-Type``,
-``Mcp-Session-Id``, ``Mcp-Protocol-Version``, ``Last-Event-ID``). The caller's own
-``Authorization`` and ``Cookie`` are never forwarded; the backend's credential is
-added from the server configuration. Towards the client only ``Content-Type``,
-``Mcp-Session-Id``, ``Mcp-Protocol-Version``, ``Cache-Control``, ``Retry-After``
-and ``Content-Encoding`` are copied back, so a backend cannot set cookies or
-authentication challenges on the mcprack origin.
+Směrem k backendu se posílají jen hlavičky protokolu (``Accept``,
+``Content-Type``, ``Mcp-Session-Id``, ``Mcp-Protocol-Version``,
+``Last-Event-ID``). ``Authorization`` a ``Cookie`` volajícího se nikdy
+nepředávají; údaj pro backend se doplní z konfigurace serveru. Směrem ke klientovi
+se kopírují jen ``Content-Type``, ``Mcp-Session-Id``, ``Mcp-Protocol-Version``,
+``Cache-Control``, ``Retry-After`` a ``Content-Encoding``, takže backend nemůže na
+původu mcpracku nastavit cookies ani výzvy k ověření.

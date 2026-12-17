@@ -1,35 +1,37 @@
-Připojování dalších klientů
-===========================
+Připojení dalších klientů
+=========================
 
 .. list-table::
    :header-rows: 1
    :widths: 20 30 50
 
-   * - Client
-     - Format name
-     - Where the file goes
+   * - Klient
+     - Název formátu
+     - Kam soubor patří
    * - Claude Desktop
      - ``claude``
      - Linux ``~/.config/Claude/claude_desktop_config.json``
    * - Claude Code
      - ``claude-code``
-     - ``.mcp.json`` in a project, or ``claude mcp add`` (:doc:`connect-claude-code`)
+     - ``.mcp.json`` v projektu, nebo ``claude mcp add``
+       (:doc:`connect-claude-code`)
    * - Cursor
      - ``cursor``
-     - Linux ``~/.config/Cursor/User/mcp.json`` (or ``~/.cursor/mcp.json`` if that exists)
+     - Linux ``~/.config/Cursor/User/mcp.json`` (nebo ``~/.cursor/mcp.json``,
+       pokud existuje)
    * - VS Code / GitHub Copilot
      - ``vscode`` (alias ``copilot``)
-     - Linux ``~/.config/Code/User/mcp.json`` (the user profile)
+     - Linux ``~/.config/Code/User/mcp.json`` (uživatelský profil)
 
-Download
---------
+Stažení
+-------
 
-`user config download` vytvoří soubor se zásobníkem `0600`.
-Udržení v souladu
-Místo ruční stahování použijte nástroj pro synchronizaci: :doc:`../clients/sync-claude`, :doc:`../clients/sync-cursor`, :doc:`../clients/sync-vscode`.
-Claude Desktop servery na vzdálené umístění
+Konfigurace klienta má ve výchozím stavu jedinou položku ``mcprack``, jejíž URL
+je agregovaný endpoint uživatele. Zpřístupňuje jen servery, které má daný
+uživatel zapnuté, povolené a vybrané. Chcete-li místo toho jednu položku (a URL
+relé) na každý vybraný server, použijte ``?mode=servers`` nebo ``--per-server``.
 
-Pokud Claude Desktop přijímá vzdálenou položku ``~/.config/Code/User/mcp.json`` v souboru `claude_desktop_config.json`, záleží na verzi; na verzích, které nepodporují, přidejte do dialogu připojovacího nástroje aplikace server pro MCP individuálně. Pokud chcete připojit server MCP jednotlivě, otevřete jeho detailní kartu a zkopírujte povolený adresu přenosu.
+V katalogu použijte *Download Config* nebo *View & Copy*, případně:
 
 .. code-block:: bash
 
@@ -40,49 +42,49 @@ Pokud Claude Desktop přijímá vzdálenou položku ``~/.config/Code/User/mcp.js
    sudo mcprack user config download alice vscode --out mcp.json
    sudo mcprack user config download alice vscode --per-server --out mcp.json
 
-``user config download`` creates the file with mode ``0600``.
+``user config download`` vytvoří soubor s právy ``0600``.
 
 .. warning::
 
-  The ``claude``, ``cursor``, ``copilot`` and ``vscode`` formats carry a signed
-  user token in the aggregate URL. The file is a credential: do not commit it.
+  Formáty ``claude``, ``cursor``, ``copilot`` a ``vscode`` mají v agregované URL
+  podepsaný token uživatele. Soubor je přihlašovací údaj: neukládejte ho do
+  repozitáře.
 
 Skupiny serverů jako samostatné endpointy
 -----------------------------------------
 
-Agregát nabízí všechny servery, které jste si předplatili. Malý lokální model
-nebo agent bez dozoru s jedním úkolem funguje lépe s několika servery, proto je
-každá **skupina serverů** (*Servery → Skupiny*) také samostatným agregačním
-endpointem:
+Agregát zpřístupňuje všechny servery, které odebíráte. Malý lokální model nebo
+bezobslužný agent s jediným úkolem pracuje lépe s několika servery, proto je i
+každá **skupina serverů** (*Servers → Groups*) agregovaným endpointem:
 
 .. code-block:: text
 
-   /proxy/mcp/aggregate/p/<id skupiny>            # Authorization: Bearer
-   /proxy/mcp/aggregate/<token>/p/<id skupiny>    # podepsaný token v cestě
+   /proxy/mcp/aggregate/p/<group id>            # Authorization: Bearer
+   /proxy/mcp/aggregate/<token>/p/<group id>    # signed path token
 
-Nabízí servery skupiny, které smíte používat (vypnuté nebo zakázané vynechá;
-žádný použitelný → ``403``) a nikdy nemění vaše předplatné. Cizí skupina funguje,
-je-li sdílená s vámi nebo se všemi. Názvy nástrojů jsou stejné jako v plném
-agregátu. Administrátoři spravují skupiny libovolného uživatele příkazem
-``mcprack user preset list|set|delete``.
+Obsluhuje ty servery skupiny, které smíte používat (vypnuté a zakázané se
+vynechají; není-li použitelný žádný → ``403``), a nikdy nemění vaše odběry.
+Skupina vlastněná někým jiným funguje, pokud je sdílená s vámi nebo se všemi.
+Názvy nástrojů jsou stejné jako v úplném agregátu. Administrátoři spravují
+skupiny libovolného uživatele příkazem ``mcprack user preset list|set|delete``.
 
 Úlohy MultiFlexi
 ----------------
 
-Aplikace MultiFlexi **MCPRack LLM Agent** používá agregovanou adresu bez
-konfiguračního souboru. Postup popisuje :doc:`connect-multiflexi-llm`.
+Aplikace MultiFlexi **MCPRack LLM Agent** používá agregovanou URL bez
+konfiguračního souboru. Viz :doc:`connect-multiflexi-llm`.
 
-Keep it in sync
----------------
+Udržování v synchronizaci
+-------------------------
 
-Instead of downloading by hand, run a sync tool: :doc:`../clients/sync-claude`,
-:doc:`../clients/sync-cursor`, :doc:`../clients/sync-vscode`.
+Místo ručního stahování spouštějte synchronizační nástroj:
+:doc:`../clients/sync-claude`, :doc:`../clients/sync-cursor`,
+:doc:`../clients/sync-vscode`.
 
-Claude Desktop remote servers
------------------------------
+Vzdálené servery v Claude Desktop
+---------------------------------
 
-Whether Claude Desktop accepts a remote ``url`` entry in
-``claude_desktop_config.json`` depends on its version; on versions that do not,
-add the aggregate server in the application's connector dialog. To connect an
-individual MCP server instead, open its detail card and copy its permitted relay
-URL.
+Zda Claude Desktop přijme v ``claude_desktop_config.json`` položku se vzdálenou
+``url``, závisí na jeho verzi; u verzí, které ji nepřijímají, přidejte agregovaný
+server v dialogu konektorů aplikace. Chcete-li místo toho připojit jednotlivý MCP
+server, otevřete jeho kartu a zkopírujte povolenou URL relé.

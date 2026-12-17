@@ -1,48 +1,53 @@
-MCP server pro **Google Workspace** (Gmail, Kalendář, Drive, Dokumenty, Lístky, Prezenty, Formuláře, Úkoly, Kontakty, Chat); zdroj: `taylorwilsdon/google_workspace_mcp`. Společná balíček: `mcprack-mcp-server-googleoffice`. Binář: `/usr/bin/mcp-server-googleoffice`.
-=========================================================================================================================================================================================================================================================================
+mcp-server-googleoffice
+=======================
 
-An MCP server for **Google Workspace** (Gmail, Calendar, Drive, Docs, Sheets, Slides, Forms, Tasks, Contacts, Chat); upstream: ``taylorwilsdon/google_workspace_mcp``. Companion package: ``mcprack-mcp-server-googleoffice``. Binary: ``/usr/bin/mcp-server-googleoffice``.
+MCP server pro **Google Workspace** (Gmail, Calendar, Drive, Docs, Sheets,
+Slides, Forms, Tasks, Contacts, Chat); původní projekt:
+``taylorwilsdon/google_workspace_mcp``. Doprovodný balíček:
+``mcprack-mcp-server-googleoffice``. Program:
+``/usr/bin/mcp-server-googleoffice``.
 
 .. code-block:: bash
 
    sudo apt install mcprack-mcp-server-googleoffice
 
-sudo apt install mcprack-mcp-server-googleoffice
-------------------------------------------------
+Konfigurace
+-----------
 
 .. list-table::
    :header-rows: 1
    :widths: 34 10 56
 
-   * - Variable
-     - Required
-     - Meaning
+   * - Proměnná
+     - Povinná
+     - Význam
    * - ``GOOGLE_OAUTH_CLIENT_ID``
-     - yes
-     - OAuth 2.0 client ID (secret store)
+     - ano
+     - ID klienta OAuth 2.0 (úložiště tajemství)
    * - ``GOOGLE_OAUTH_CLIENT_SECRET``
-     - yes
-     - OAuth 2.0 client secret (secret store)
+     - ano
+     - Tajemství klienta OAuth 2.0 (úložiště tajemství)
    * - ``USER_GOOGLE_EMAIL``
-     - no
-     - Default Google account for tool calls
+     - ne
+     - Výchozí účet Google pro volání nástrojů
    * - ``WORKSPACE_MCP_CREDENTIALS_DIR``
-     - no
-     - Stored OAuth token directory; use a per-user path
+     - ne
+     - Adresář s uloženými tokeny OAuth; použijte cestu zvlášť pro každého
+       uživatele
    * - ``GOOGLE_SERVICE_ACCOUNT_KEY_JSON / _FILE``
-     - no
-     - Service-account key for domain-wide delegation
+     - ne
+     - Klíč servisního účtu pro delegování v rámci celé domény
    * - ``DWD_ALLOWED_DOMAINS``
-     - no
-     - Domains the service account may impersonate
+     - ne
+     - Domény, jejichž uživatele smí servisní účet zastupovat
    * - ``WORKSPACE_MCP_READ_ONLY``
-     - no
-     - The companion sets ``true``: read-only scopes and tools only
+     - ne
+     - Doprovodný balíček nastavuje ``true``: jen scopes a nástroje pro čtení
    * - ``WORKSPACE_MCP_TOOLS, _TOOL_TIER, _PERMISSIONS, _DISABLED_TOOLS``
-     - no
-     - Choose which services and tools load
+     - ne
+     - Výběr služeb a nástrojů, které se načtou
 
-Registration:
+Registrace:
 
 .. code-block:: bash
 
@@ -50,11 +55,13 @@ Registration:
    sudo mcprack server edit mcp-server-googleoffice --add-secret-key <SECRET_VARIABLE>
    sudo mcprack secret set mcp-server-googleoffice <SECRET_VARIABLE>
 
-Replace ``<SECRET_VARIABLE>`` with each secret variable from the table.
+``<SECRET_VARIABLE>`` nahraďte postupně každou tajnou proměnnou z tabulky.
 
-Read-only behaviour: The companion sets ``WORKSPACE_MCP_READ_ONLY=true`` and ``MCP_SINGLE_USER_MODE=1``.
+Režim jen pro čtení: doprovodný balíček nastavuje ``WORKSPACE_MCP_READ_ONLY=true``
+a ``MCP_SINGLE_USER_MODE=1``.
 
-Tools
------
+Nástroje
+--------
 
-- Tools per Google service; narrow them with ``WORKSPACE_MCP_TOOLS`` or ``WORKSPACE_MCP_TOOL_TIER``.
+- Nástroje po jednotlivých službách Google; zúžíte je pomocí
+  ``WORKSPACE_MCP_TOOLS`` nebo ``WORKSPACE_MCP_TOOL_TIER``.

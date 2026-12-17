@@ -1,7 +1,9 @@
-MCP server pro WakaTime
-=======================
+mcp-server-wakatime
+===================
 
-Jedná se o MCP server, který poskytuje přehledy z **WakaTime** přes stdio. Součástí je spolu s ním kompanieonční balíček: ``mcprack-mcp-server-wakatime``. Binář: ``/usr/bin/mcp-server-wakatime``.
+MCP server, který přes stdio zpřístupňuje souhrny z **WakaTime**. Doprovodný
+balíček: ``mcprack-mcp-server-wakatime``. Program:
+``/usr/bin/mcp-server-wakatime``.
 
 .. code-block:: bash
 
@@ -14,12 +16,12 @@ Konfigurace
    :header-rows: 1
    :widths: 34 10 56
 
-   * - Variable
-     - Required
-     - Meaning
+   * - Proměnná
+     - Povinná
+     - Význam
    * - ``WAKATIME_API_KEY``
-     - yes
-     - WakaTime API key (secret store)
+     - ano
+     - API klíč WakaTime (úložiště tajemství)
 
 Registrace:
 
@@ -29,11 +31,12 @@ Registrace:
    sudo mcprack server edit mcp-server-wakatime --add-secret-key <SECRET_VARIABLE>
    sudo mcprack secret set mcp-server-wakatime <SECRET_VARIABLE>
 
-Zaměňte ``<SECRET_VARIABLE>`` každým klíčovým slovesem z tabulky.
+``<SECRET_VARIABLE>`` nahraďte postupně každou tajnou proměnnou z tabulky.
 
-Pouze čtení: Oba nástroje jsou čtené pouze, takže žádný přepínač čtení neexistuje.
+Režim jen pro čtení: oba nástroje jen čtou, takže přepínač neexistuje.
 
 Nástroje
 --------
 
-- Dva čtené nástroje pro zpracování API WakaTime Summaries a návrat raw JSON.
+- Dva souhrnné nástroje jen pro čtení, které zprostředkují WakaTime Summaries API
+  a vracejí surový JSON.

@@ -1,13 +1,13 @@
-Spojování kódu Claude
+Připojení Claude Code
 =====================
 
-Claude Code reads MCP servers from three scopes: ``local`` (the default of
-``claude mcp add``, stored for the current project), ``project`` (a ``.mcp.json`` in
-the repository) and ``user`` (all your projects). mcprack generates a dedicated
-format for it, ``claude-code``, that contains **no secret**.
+Claude Code čte MCP servery ze tří úrovní: ``local`` (výchozí pro
+``claude mcp add``, uloženo pro aktuální projekt), ``project`` (soubor
+``.mcp.json`` v repozitáři) a ``user`` (všechny vaše projekty). mcprack pro něj
+generuje samostatný formát ``claude-code``, který **neobsahuje žádné tajemství**.
 
-The generated file
-------------------
+Vygenerovaný soubor
+-------------------
 
 .. code-block:: json
 
@@ -21,15 +21,15 @@ The generated file
      }
    }
 
-The URL is the plain relay route; the credential is read by Claude Code from the
-``MCPRACK_TOKEN`` environment variable (``${VAR}`` is expanded in ``url`` and
-``headers``). So the file can be committed as ``.mcp.json``. The variable has our
-own name on purpose: Claude Code reads credential-looking variables such as
-``ANTHROPIC_API_KEY`` or ``NPM_TOKEN`` as empty inside the headers of a remote
-server.
+URL je obyčejná cesta relé; přihlašovací údaj si Claude Code přečte z proměnné
+prostředí ``MCPRACK_TOKEN`` (``${VAR}`` se rozvine v ``url`` i ``headers``).
+Soubor tedy lze uložit do repozitáře jako ``.mcp.json``. Proměnná má vlastní
+název záměrně: proměnné, které vypadají jako přihlašovací údaje, například
+``ANTHROPIC_API_KEY`` nebo ``NPM_TOKEN``, čte Claude Code v hlavičkách
+vzdáleného serveru jako prázdné.
 
-Step by step
-------------
+Postup krok za krokem
+---------------------
 
 .. figure:: /_static/screenshots/tokens.png
    :alt: API tokeny
@@ -37,18 +37,18 @@ Step by step
 
    API tokeny
 
-1. URL je jednoduchá trasa pro relaj; oprávnění se čtou Claude Codem z proměnné prostředí `MCPRACK_TOKEN` (`${VAR}` se rozšiřuje v `url` a `headers`). Tímto způsobem může soubor být upraven jako `.mcp.json`. Proměnná má vlastní název důvodem, aby Claude Code četl jako prázdné v hlavičce serveru vzdáleného vzdáleného API klíče, jako `ANTHROPIC_API_KEY` nebo `NPM_TOKEN`.
-Krok po kroku
-2. **Vytvoření tokenu** s rozsahem `proxy:access` (nabídka → API tokeny, nebo `POST /api/v1/tokens`). Má vypršet po 90 dnech, pokud si nevybere jinak.
-**Exportovat jej** do místa, kde začíná Claude Code — profil oblasti škélu, direnv, správce tajných klíčů; ne do repozitáře:
+1. **Vytvořte token** se scope ``proxy:access`` (uživatelské menu → API tokens,
+   nebo ``POST /api/v1/tokens``). Pokud nezvolíte jinak, vyprší po 90 dnech.
+2. **Vyexportujte ho** tam, kde se Claude Code spouští — profil shellu, direnv,
+   správce tajemství; ne repozitář:
 
    .. code-block:: bash
 
       export MCPRACK_TOKEN=mcr_...
 
-3. **Add the aggregate server**, either by saving the download as ``.mcp.json``
-   (project scope; Claude Code asks each person to approve a project server once),
-   or with the command from the *View & Copy* page:
+3. **Přidejte agregovaný server**, buď uložením staženého souboru jako
+   ``.mcp.json`` (úroveň project; Claude Code se každého člověka jednou zeptá na
+   schválení projektového serveru), nebo příkazem ze stránky *View & Copy*:
 
    .. code-block:: bash
 
@@ -56,26 +56,27 @@ Krok po kroku
            https://mcprack.example.com/proxy/mcp/aggregate \
           --header "Authorization: Bearer $MCPRACK_TOKEN"
 
-   4. In Claude Code run ``/mcp`` to see the aggregate connection. Its tools,
-      resources and prompts are namespaced by MCP server name.
+4. V Claude Code spusťte ``/mcp`` a uvidíte agregované připojení. Jeho nástroje,
+   zdroje a prompty jsou rozlišeny jmennými prostory podle názvu MCP serveru.
 
-With OAuth enabled
-------------------
+Se zapnutým OAuth
+-----------------
 
-When ``OAUTH_ENABLED=true`` the generated file has **no** ``headers``: Claude Code
-runs the sign-in itself (``/mcp`` → authenticate, or ``claude mcp login``). Ask for
-the header anyway with ``?auth=token``. See :doc:`enable-oauth`.
+Při ``OAUTH_ENABLED=true`` vygenerovaný soubor **nemá** ``headers``: Claude Code
+provede přihlášení sám (``/mcp`` → authenticate, nebo ``claude mcp login``).
+Hlavičku si přesto můžete vyžádat pomocí ``?auth=token``. Viz
+:doc:`enable-oauth`.
 
-Když `OAUTH_ENABLED=true`, vygenerovaný soubor **neobsahuje** `headers`: Claude Code provede samotné přihlášení (`/mcp` → autentikace, nebo `claude mcp login`). Nechť si vyžádáte přesně ten hlavičkový řetězec i tak pomocí `?auth=token`. Viz `enable-oauth`.
-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Ověřte dřív, než to zkusí uživatelé
+-----------------------------------
 
 .. code-block:: bash
 
    sudo mcprack user config verify alice claude-code
 
-Ověřit před zkoušením uživateli
+Viz :doc:`verify-config`.
 
-If a server shows ``failed``
+Když server hlásí ``failed``
 ----------------------------
 
 .. code-block:: bash
@@ -83,5 +84,5 @@ If a server shows ``failed``
    MCPRACK_TOKEN=mcr_... mcprack-mcp-probe --bearer --tools \
        https://mcprack.example.com/proxy/mcp/8
 
-sudo mcprack user config verify alice claude-code
-:doc:`../reference/troubleshooting`.
+Sonda ukáže, ve kterém kroku se spojení přeruší. Časté příčiny najdete
+v :doc:`../reference/troubleshooting`.

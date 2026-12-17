@@ -1,53 +1,53 @@
-mcp-server-grupoffice
-=====================
+mcp-server-groupoffice
+======================
 
-Server MCP pro aplikaci **Grupoffice** groupware, postavený na FastMCP. Komunikuje se
-s API Grupoffice v stylu batch/RPC. Doprovodná balíček:
-``mcprack-mcp-server-groupoffice``. Binární soubor: ``/usr/bin/mcp-server-groupoffice``
-(``groupoffice-mcp-server`` je alias).
+MCP server pro groupware **GroupOffice** postavený na FastMCP. Komunikuje
+s dávkovým RPC API GroupOffice ve stylu JMAP. Doprovodný balíček:
+``mcprack-mcp-server-groupoffice``. Program:
+``/usr/bin/mcp-server-groupoffice`` (``groupoffice-mcp-server`` je alias).
 
 .. code-block:: bash
 
    sudo apt install mcprack-mcp-server-groupoffice
 
-Configuration
--------------
+Konfigurace
+-----------
 
 .. list-table::
    :header-rows: 1
    :widths: 30 12 12 46
 
-   * - Variable
-     - Required
-     - Default
-     - Meaning
+   * - Proměnná
+     - Povinná
+     - Výchozí
+     - Význam
    * - ``GROUPOFFICE_URL``
-     - yes
+     - ano
      -
-     - Base URL of your GroupOffice instance
+     - Základní URL vaší instance GroupOffice
    * - ``GROUPOFFICE_API_TOKEN``
-     - yes
+     - ano
      -
-     - Bearer token from *System Settings → API Keys* (needs the "API key generator"
-       community module)
+     - Bearer token z *System Settings → API Keys* (vyžaduje komunitní modul
+       „API key generator“)
    * - ``GROUPOFFICE_READONLY``
-     - no
+     - ne
      - ``true``
-     - Mutating tools are rejected while true
+     - Dokud je true, měnící nástroje se odmítají
    * - ``GROUPOFFICE_VERIFY_SSL``
-     - no
+     - ne
      - ``true``
-     - Verify TLS certificates
+     - Ověřovat TLS certifikáty
    * - ``GROUPOFFICE_TIMEOUT``, ``GROUPOFFICE_MAX_RETRIES``
-     - no
+     - ne
      - 30 s, 3
-     - Request timeout and connection-level retries
+     - Časový limit požadavku a počet opakování na úrovni spojení
    * - ``GROUPOFFICE_DEBUG``
-     - no
+     - ne
      - ``false``
-     - Debug logging
+     - Ladicí logování
 
-Registration:
+Registrace:
 
 .. code-block:: bash
 
@@ -56,15 +56,15 @@ Registration:
        --add-secret-key GROUPOFFICE_API_TOKEN --allow-user-override
    sudo mcprack secret set mcp-server-groupoffice GROUPOFFICE_API_TOKEN
 
-Store ``GROUPOFFICE_API_TOKEN`` in the secret store. Because the token identifies a
-GroupOffice user, a per-user override gives every person their own view of
-contacts, calendars and tasks.
+``GROUPOFFICE_API_TOKEN`` ukládejte do úložiště tajemství. Protože token určuje
+uživatele GroupOffice, přepsání po uživatelích dá každému jeho vlastní pohled na
+kontakty, kalendáře a úkoly.
 
-Tools
------
+Nástroje
+--------
 
-About 80 tools over the main GroupOffice entities — Contacts, Calendars, Tasks,
-Notes, Projects, Comments, History, Users and more — following one pattern per
-entity: ``query_*``, ``get_*``, ``list_*``, ``create_*``, ``update_*``,
-``delete_*``, plus ``upload_*`` and ``download_*`` for files. Create, update, delete
-and upload need ``GROUPOFFICE_READONLY=false``.
+Asi 80 nástrojů nad hlavními entitami GroupOffice — Contacts, Calendars, Tasks,
+Notes, Projects, Comments, History, Users a další — podle jednoho vzoru pro každou
+entitu: ``query_*``, ``get_*``, ``list_*``, ``create_*``, ``update_*``,
+``delete_*`` a pro soubory ``upload_*`` a ``download_*``. Vytváření, úpravy,
+mazání a nahrávání vyžadují ``GROUPOFFICE_READONLY=false``.

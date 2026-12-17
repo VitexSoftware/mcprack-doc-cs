@@ -1,44 +1,45 @@
-MCP server pro **Facebook stránku**: posts, komentáře, plánování a odpovědi na Messenger. Doplněk: `mcprack-mcprack-server-facebook`. Binář: `/usr/bin/mcp-server-facebook`.
-============================================================================================================================================================================
+mcp-server-facebook
+===================
 
-An MCP server for a **Facebook Page**: posts, comments, scheduling and Messenger
-replies. Companion package: ``mcprack-mcp-server-facebook``. Binary:
-``/usr/bin/mcp-server-facebook``.
+MCP server pro **facebookovou stránku**: příspěvky, komentáře, plánování a
+odpovědi v Messengeru. Doprovodný balíček: ``mcprack-mcp-server-facebook``.
+Program: ``/usr/bin/mcp-server-facebook``.
 
-sudo apt install mcprack-mcprack-server-facebook
-Konfigurace
+Fork projektu `HagaiHen/facebook-mcp-server
+<https://github.com/HagaiHen/facebook-mcp-server>`_ (MIT).
 
 .. code-block:: bash
 
    sudo apt install mcprack-mcp-server-facebook
 
-Registrace:
+Konfigurace
 -----------
 
 .. list-table::
    :header-rows: 1
    :widths: 34 10 56
 
-   * - Variable
-     - Required
-     - Meaning
+   * - Proměnná
+     - Povinná
+     - Význam
    * - ``FACEBOOK_ACCESS_TOKEN``
-     - yes
-     - Page access token (secret store)
+     - ano
+     - Přístupový token stránky (úložiště tajemství)
    * - ``FACEBOOK_PAGE_ID``
-     - yes
-     - Numeric Page id
+     - ano
+     - Číselné id stránky
    * - ``FACEBOOK_READ_ONLY``
-     - no
-     - ``true`` (companion default) registers no publish/edit/delete tools
+     - ne
+     - ``true`` (výchozí v doprovodném balíčku) neregistruje nástroje pro
+       publikování, úpravy a mazání
    * - ``FACEBOOK_API_VERSION``
-     - no
-     - Graph API version (default ``v22.0``)
+     - ne
+     - Verze Graph API (výchozí ``v22.0``)
    * - ``FACEBOOK_TIMEOUT`` / ``FACEBOOK_MAX_CHARS`` / ``FACEBOOK_BULK_MAX``
-     - no
-     - Request and answer limits
+     - ne
+     - Limity požadavků a odpovědí
 
-Registration:
+Registrace:
 
 .. code-block:: bash
 
@@ -48,11 +49,11 @@ Registration:
        --add-secret-key FACEBOOK_ACCESS_TOKEN --allow-user-override
    sudo mcprack secret set mcp-server-facebook FACEBOOK_ACCESS_TOKEN
 
-Read-only behaviour: companion sets ``FACEBOOK_READ_ONLY=true``.
+Režim jen pro čtení: doprovodný balíček nastavuje ``FACEBOOK_READ_ONLY=true``.
 
-Tools
------
+Nástroje
+--------
 
-40 tools (upstream names unchanged). Read tools list posts and comments; write
-tools publish, schedule, reply, hide or delete and stay off until read-only is
-disabled.
+40 nástrojů (názvy z původního projektu beze změny). Čtecí nástroje vypisují
+příspěvky a komentáře; zápisové publikují, plánují, odpovídají, skrývají nebo
+mažou a zůstávají vypnuté, dokud režim jen pro čtení nevypnete.

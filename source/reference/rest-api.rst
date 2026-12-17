@@ -1,143 +1,161 @@
 REST API
 ========
 
-The API lives under ``/api/v1``. The machine-readable description is served at
+API je pod ``/api/v1``. Strojově čitelný popis najdete na
 ``/api/v1/openapi.json`` (OpenAPI 3).
 
-Authentication
---------------
+Ověřování
+---------
 
-- **Bearer token** — a personal API token: ``Authorization: Bearer mcr_...``. What
-  it may do is limited by its scopes (:doc:`../concepts/relay-and-tokens`).
-- **Session cookie** — the browser session. State-changing requests then need the
-  CSRF token in the ``X-CSRFToken`` header. Administrators with a cookie session
-  need two-factor authentication and, for dangerous actions, a fresh confirmation
+- **Bearer token** — osobní API token: ``Authorization: Bearer mcr_...``. Co smí,
+  omezují jeho scopes (:doc:`../concepts/relay-and-tokens`).
+- **Cookie relace** — relace prohlížeče. Požadavky měnící stav pak potřebují CSRF
+  token v hlavičce ``X-CSRFToken``. Správci přihlášení přes cookie potřebují
+  dvoufaktorové ověření a u nebezpečných akcí čerstvé potvrzení
   (``POST /auth/reauth``, :doc:`../security/reauthentication`).
 
-Answers are JSON: ``{"data": ...}`` (with ``pagination`` for lists) or
-``{"error": {"code": ..., "message": ...}}``. Common codes: ``unauthorized`` (401),
-``forbidden`` and ``insufficient_scope`` (403), ``reauth_required`` and
+Odpovědi jsou v JSON: ``{"data": ...}`` (u seznamů s ``pagination``) nebo
+``{"error": {"code": ..., "message": ...}}``. Běžné kódy: ``unauthorized`` (401),
+``forbidden`` a ``insufficient_scope`` (403), ``reauth_required`` a
 ``mfa_required`` (403), ``invalid_request`` (400), ``conflict`` (409).
 
-Endpoints for users
--------------------
+Endpointy pro uživatele
+-----------------------
 
 .. list-table::
    :header-rows: 1
    :widths: 12 38 50
 
-   * - Method
-     - Path
-     - Purpose
+   * - Metoda
+     - Cesta
+     - Účel
    * - GET
      - ``/me``
-     - The current user's profile
+     - Profil přihlášeného uživatele
    * - GET, POST
      - ``/tokens``
-     - List / create API tokens (value shown once; scopes and expiry in the body)
+     - Vypsat / vytvořit API tokeny (hodnota se zobrazí jen jednou; scopes a platnost v těle)
    * - DELETE
      - ``/tokens/{tokenId}``
-     - Revoke a token
+     - Zneplatnit token
    * - GET
      - ``/servers``
-     - Servers visible to the user
+     - Servery viditelné uživateli
    * - GET
      - ``/me/catalog``
-     - Every catalog entry with permission, selection, override and access-request state
+     - Všechny položky katalogu se stavem oprávnění, výběru, přepsání a žádosti o přístup
    * - GET
      - ``/servers/{serverId}/configuration-schema``
      - Povolené konfigurační klíče uživatele s typem, výchozí hodnotou, volbami a příznaky povinný/tajný; které povinné klíče ještě chybí
    * - GET, PUT
      - ``/me/selections``
-     - The selected servers
+     - Vybrané servery
    * - POST, DELETE
      - ``/me/selections/{serverId}``
-     - Idempotently subscribe / unsubscribe one permitted server
+     - Idempotentně přidat / odebrat jeden povolený server
    * - GET
      - ``/me/access-requests``
-     - The user's access requests
+     - Žádosti uživatele o přístup
    * - POST
      - ``/me/access-requests/{serverId}``
-     - Request access to a denied server
+     - Požádat o přístup k zakázanému serveru
    * - GET, PUT, DELETE
      - ``/me/overrides/{serverId}``
-     - Personal credential overrides (``?reveal=1`` returns the values)
+     - Osobní přepsání přihlašovacích údajů (``?reveal=1`` vrací hodnoty)
+   * - GET
+     - ``/me/instances``
+     - Vaše soukromé instance serverů (``?parent_id=``)
+   * - POST
+     - ``/me/servers/{serverId}/instances``
+     - Vytvoření instance
+   * - PATCH, DELETE
+     - ``/me/instances/{serverId}``
+     - Přejmenování / smazání instance
+   * - PUT, DELETE
+     - ``/me/servers/{serverId}/icon``
+     - Nastavení / odstranění vlastní ikony (JSON ``mimetype``, ``data_base64``)
    * - GET
      - ``/me/config/{client}``
-     - Generated configuration: ``claude``, ``claude-code``, ``cursor``, ``vscode``,
-       ``copilot``. ``?auth=token|oauth`` selects the header form for ``claude-code``
+     - Vygenerovaná konfigurace: ``claude``, ``claude-code``, ``cursor``, ``vscode``,
+       ``copilot``. ``?auth=token|oauth`` volí podobu hlavičky pro ``claude-code``
    * - POST
      - ``/auth/reauth``
-     - Confirm password (and code) for administrator actions
+     - Potvrdit heslo (a kód) pro správcovské akce
 
-Administrator endpoints
------------------------
+Endpointy pro správce
+---------------------
 
 .. list-table::
    :header-rows: 1
    :widths: 12 46 42
 
-   * - Method
-     - Path
-     - Purpose
+   * - Metoda
+     - Cesta
+     - Účel
    * - GET, POST
      - ``/admin/servers``
-     - List (``?include_health=1``) / register servers
+     - Vypsat (``?include_health=1``) / registrovat servery
    * - GET, PUT, DELETE
      - ``/admin/servers/{serverId}``
-     - One server (``?reveal_secrets=1`` returns its secrets — audited)
+     - Jeden server (``?reveal_secrets=1`` vrací jeho tajemství — auditováno)
+   * - GET
+     - ``/admin/instances``
+     - Instance všech uživatelů (``?user_id=``)
+   * - DELETE
+     - ``/admin/instances/{serverId}``
+     - Smazání instance
    * - GET, POST
      - ``/admin/users``
-     - List / create users
+     - Vypsat / vytvořit uživatele
    * - GET, PUT, DELETE
      - ``/admin/users/{userId}``
-     - One user and their permissions
+     - Jeden uživatel a jeho oprávnění
    * - GET, PUT
      - ``/admin/users/{userId}/selections``
-     - A user's selection
+     - Výběr uživatele
    * - GET, PUT, DELETE
      - ``/admin/users/{userId}/overrides/{serverId}``
-     - A user's override
+     - Přepsání uživatele
    * - GET
      - ``/admin/users/{userId}/config/{client}``
-     - A user's generated configuration
+     - Vygenerovaná konfigurace uživatele
    * - POST
      - ``/admin/users/{userId}/mfa-reset``
-     - Switch off two-factor authentication
+     - Vypnout dvoufaktorové ověření
    * - POST
      - ``/admin/users/{userId}/revoke-tokens``
-     - Revoke all programmatic credentials
+     - Zneplatnit všechny programové přístupové údaje
    * - POST
      - ``/admin/users/{userId}/apply-template``
-     - Apply a template
+     - Použít šablonu
    * - GET, POST
      - ``/admin/templates``
-     - List / create templates
+     - Vypsat / vytvořit šablony
    * - GET, PUT, DELETE
      - ``/admin/templates/{templateId}``
-     - One template
+     - Jedna šablona
    * - GET
      - ``/admin/access-requests``
-     - Pending requests (or filter with ``?status=approved|denied|all``)
+     - Čekající žádosti (nebo filtr ``?status=approved|denied|all``)
    * - POST
      - ``/admin/access-requests/{userId}/{serverId}/{decision}``
-     - ``approve`` or ``deny`` an access request
+     - Schválit (``approve``) nebo zamítnout (``deny``) žádost o přístup
    * - GET
      - ``/audit-log``
-     - The audit trail (filterable)
+     - Auditní záznam (lze filtrovat)
 
-A token needs ``admin:read`` for GET and ``admin:write`` for everything else.
+Token potřebuje ``admin:read`` pro GET a ``admin:write`` pro vše ostatní.
 
-Management MCP endpoint
------------------------
+Správcovský MCP endpoint
+------------------------
 
-``/mcp/management`` is an OAuth/Bearer-protected MCP endpoint, separate from
-``/proxy/mcp``. It exposes the operations above as annotated agent tools. It does
-not accept a browser session cookie. Tools are filtered by account role and token
-scope, and their mutations dispatch through the same REST handlers shown here.
-See :doc:`../howto/manage-with-ai-agent`.
+``/mcp/management`` je MCP endpoint chráněný OAuth/Bearer, oddělený od
+``/proxy/mcp``. Zpřístupňuje výše uvedené operace jako anotované nástroje pro
+agenty. Cookie relace prohlížeče nepřijímá. Nástroje se filtrují podle role účtu a
+scopes tokenu a jejich změny procházejí týmiž REST obsluhami, které jsou uvedeny
+zde. Viz :doc:`../howto/manage-with-ai-agent`.
 
-Example
+Příklad
 -------
 
 .. code-block:: bash

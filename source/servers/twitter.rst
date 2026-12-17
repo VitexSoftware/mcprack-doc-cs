@@ -1,47 +1,48 @@
-MCP server pro **X (Twitter)** přes API v2: vyhledávání, časové linky, uživatele, následovníky, zmínky, publikování, like a záložky. Doprovodný balíček: `mcprack-mcp-server-twitter`. Binář: `/usr/bin/mcp-server-twitter`.
-============================================================================================================================================================================================================================
+mcp-server-twitter
+==================
 
-An MCP server for **X (Twitter)** over API v2: search, timelines, users,
-followers, mentions, posting, likes and bookmarks. Companion package:
-``mcprack-mcp-server-twitter``. Binary: ``/usr/bin/mcp-server-twitter``.
+MCP server pro **X (Twitter)** přes API v2: vyhledávání, časové osy, uživatelé,
+sledující, zmínky, publikování, lajky a záložky. Doprovodný balíček:
+``mcprack-mcp-server-twitter``. Program: ``/usr/bin/mcp-server-twitter``.
 
-sudo apt install mcprack-mcp-server-twitter
-Konfigurace
+Fork projektu `rafaljanicki/x-twitter-mcp-server
+<https://github.com/rafaljanicki/x-twitter-mcp-server>`_ (MIT).
 
 .. code-block:: bash
 
    sudo apt install mcprack-mcp-server-twitter
 
-Buďto tajný klíč nebo čtyři hodnoty OAuth 1.0a musí být nastaveny.
-------------------------------------------------------------------
+Konfigurace
+-----------
 
 .. list-table::
    :header-rows: 1
    :widths: 34 10 56
 
-   * - Variable
-     - Required
-     - Meaning
+   * - Proměnná
+     - Povinná
+     - Význam
    * - ``TWITTER_BEARER_TOKEN``
-     - for read-only
-     - App-only bearer token (secret store)
+     - pro čtení
+     - Bearer token aplikace (úložiště tajemství)
    * - ``TWITTER_API_KEY`` / ``TWITTER_API_SECRET`` /
        ``TWITTER_ACCESS_TOKEN`` / ``TWITTER_ACCESS_TOKEN_SECRET``
-     - for posting
-     - OAuth 1.0a credentials (secret store)
+     - pro publikování
+     - Údaje OAuth 1.0a (úložiště tajemství)
    * - ``TWITTER_OAUTH2_USER_ACCESS_TOKEN``
-     - bookmarks
-     - OAuth 2.0 user token with bookmark scopes
+     - záložky
+     - Uživatelský token OAuth 2.0 se scopes pro záložky
    * - ``TWITTER_READ_ONLY``
-     - no
-     - ``true`` (companion default) hides post/like/bookmark tools
+     - ne
+     - ``true`` (výchozí v doprovodném balíčku) skryje nástroje pro
+       publikování, lajky a záložky
    * - ``TWITTER_MEDIA_DIR``
-     - no
-     - Folder images may be read from for ``post_tweet``
+     - ne
+     - Složka, ze které smí ``post_tweet`` číst obrázky
 
-Either the bearer token or the four OAuth 1.0a values must be set.
+Nastaven musí být buď bearer token, nebo čtveřice údajů OAuth 1.0a.
 
-Registration:
+Registrace:
 
 .. code-block:: bash
 
@@ -50,10 +51,10 @@ Registration:
        --add-secret-key TWITTER_BEARER_TOKEN --allow-user-override
    sudo mcprack secret set mcp-server-twitter TWITTER_BEARER_TOKEN
 
-Read-only behaviour: companion sets ``TWITTER_READ_ONLY=true``.
+Režim jen pro čtení: doprovodný balíček nastavuje ``TWITTER_READ_ONLY=true``.
 
-Tools
------
+Nástroje
+--------
 
-24 tools (upstream names unchanged). Some X API features need a paid access tier;
-the API reports that as an error.
+24 nástrojů (názvy z původního projektu beze změny). Některé funkce API X vyžadují
+placenou úroveň přístupu; API to hlásí jako chybu.

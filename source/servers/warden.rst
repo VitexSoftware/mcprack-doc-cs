@@ -1,39 +1,42 @@
 mcp-server-warden
 =================
 
-An MCP server for **Vaultwarden / Bitwarden** through the Bitwarden CLI (``bw``): items, TOTP codes, notes, folders, organizations and Sends. Binary: ``warden-mcp``. Companion package: ``mcprack-mcp-server-warden``. Binary: ``/usr/bin/warden-mcp``.
+MCP server pro **Vaultwarden / Bitwarden** přes Bitwarden CLI (``bw``): položky,
+kódy TOTP, poznámky, složky, organizace a Sends. Doprovodný balíček:
+``mcprack-mcp-server-warden``. Program: ``/usr/bin/warden-mcp``.
 
 .. code-block:: bash
 
    sudo apt install mcprack-mcp-server-warden
 
-sudo apt install mcprack-mcp-server-warden
-------------------------------------------
+Konfigurace
+-----------
 
 .. list-table::
    :header-rows: 1
    :widths: 34 10 56
 
-   * - Variable
-     - Required
-     - Meaning
+   * - Proměnná
+     - Povinná
+     - Význam
    * - ``READONLY / KEYCHAIN_READONLY``
-     - no
-     - ``true`` by default; hides and rejects mutating tools
+     - ne
+     - Ve výchozím stavu ``true``; skryje a odmítá měnící nástroje
    * - ``KEYCHAIN_BW_HOME_ROOT``
-     - no
-     - Root for per-profile ``bw`` state (default ``${HOME}/bw-profiles``)
+     - ne
+     - Kořen pro stav ``bw`` jednotlivých profilů (výchozí
+       ``${HOME}/bw-profiles``)
    * - ``KEYCHAIN_SYNC_ON_WRITE``
-     - no
-     - Run ``bw sync`` before writes (default ``true``)
+     - ne
+     - Před zápisem spustit ``bw sync`` (výchozí ``true``)
    * - ``TOOL_PREFIX``
-     - no
-     - Public tool namespace (default ``keychain``)
+     - ne
+     - Veřejný jmenný prostor nástrojů (výchozí ``keychain``)
    * - ``WARDEN_MCP_STDIO``
-     - no
-     - Force stdio mode (mcprack needs stdio)
+     - ne
+     - Vynutit režim stdio (mcprack potřebuje stdio)
 
-Registration:
+Registrace:
 
 .. code-block:: bash
 
@@ -41,15 +44,19 @@ Registration:
    sudo mcprack server edit mcp-server-warden --add-secret-key <SECRET_VARIABLE>
    sudo mcprack secret set mcp-server-warden <SECRET_VARIABLE>
 
-Replace ``<SECRET_VARIABLE>`` with each secret variable from the table.
+``<SECRET_VARIABLE>`` nahraďte postupně každou tajnou proměnnou z tabulky.
 
-Read-only behaviour: Read-only by default. Credentials for the vault come from ``bw`` profile state, not from this catalog entry.
+Režim jen pro čtení: je výchozí. Přihlašovací údaje k trezoru pocházejí ze stavu
+profilu ``bw``, ne z tohoto záznamu v katalogu.
 
-Tools
------
+Nástroje
+--------
 
-- Tools are named ``keychain_*`` (for example ``keychain_status``, ``keychain_sync``) plus search, read and, when writes are enabled, create/update/move tools.
+- Nástroje se jmenují ``keychain_*`` (například ``keychain_status``,
+  ``keychain_sync``) a navíc jsou tu nástroje pro hledání, čtení a – po zapnutí
+  zápisů – vytváření, úpravy a přesouvání.
 
 .. warning::
 
-   This server hands vault secrets to the assistant. Restrict it to a dedicated vault or collection and keep it read-only.
+   Tento server předává asistentovi tajemství z trezoru. Omezte ho na vyhrazený
+   trezor nebo kolekci a ponechte ho jen pro čtení.
