@@ -1,9 +1,10 @@
-synchronizačně přetahuje soubor konfiguračního souboru pro **Visual Studio Code / GitHub Copilot** s názvem `mcp.json` se službou mcprack. Založeno na
-======================================================================================================================================================
+mcprack-sync-vscode
+===================
 
-Keeps the **VS Code / GitHub Copilot** ``mcp.json`` in sync with mcprack. Built on
-:doc:`mcprack-client`. VS Code names the servers map ``servers`` (not
-``mcpServers``), and the tool requests the ``vscode`` format from mcprack.
+Udržuje soubor ``mcp.json`` pro **VS Code / GitHub Copilot** v souladu
+s mcprack. Postaveno na :doc:`mcprack-client`. VS Code pojmenovává mapu serverů
+``servers`` (ne ``mcpServers``) a nástroj si od mcpracku vyžádá formát
+``vscode``.
 
 .. code-block:: bash
 
@@ -12,13 +13,13 @@ Keeps the **VS Code / GitHub Copilot** ``mcp.json`` in sync with mcprack. Built 
    mcprack-sync-vscode sync
    mcprack-sync-vscode status
 
-mcprack-sync-vscode configure --url https://mcprack.example.com --token-file ~/.config/mcprack/token
-mcprack-sync-vscode sync
-mcprack-sync-vscode status
+Cílem je první existující ze souborů ``~/.config/Code/User/mcp.json`` a jeho
+obdoby pro ``Code - Insiders`` (Linux), jinak uživatelská cesta stabilní verze
+VS Code. Jiný cíl zadáte volbou ``--config CESTA``.
 
 .. code-block:: bash
 
    systemctl --user enable --now mcprack-sync-vscode.timer
 
-See :doc:`mcprack-client` for the settings file, the validation of what the server
-sends and the exit status.
+Soubor s nastavením, ověřování dat ze serveru a návratové kódy popisuje
+:doc:`mcprack-client`.

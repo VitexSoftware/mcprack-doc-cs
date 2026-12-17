@@ -1,44 +1,44 @@
-Synchronizace konfigurace **Claude Desktop** — a opčinálně **Claude Code** —
-============================================================================
+mcprack-sync-claude
+===================
 
-z mcprack katalogu, postavená na :doc:`mcprack-client`.
+Udržuje konfiguraci MCP pro **Claude Desktop** — a volitelně i **Claude Code** —
+v souladu s katalogem mcprack. Postaveno na :doc:`mcprack-client`.
+
 Instalace a nastavení
-
-Install and set up
-------------------
+---------------------
 
 .. code-block:: bash
 
    sudo apt install mcprack-sync-claude
    mcprack-sync-claude configure --url https://mcprack.example.com --token-file ~/.config/mcprack/token
 
-sudo apt install mcprack-sync-claude
-------------------------------------
+Synchronizace
+-------------
 
 .. code-block:: bash
 
    mcprack-sync-claude sync                 # Claude Desktop
-   mcprack-sync-claude sync --dry-run       # show what would change
-   mcprack-sync-claude sync --claude-code   # merge into ~/.claude.json instead
+   mcprack-sync-claude sync --dry-run       # ukáže, co by se změnilo
+   mcprack-sync-claude sync --claude-code   # místo toho sloučí do ~/.claude.json
    mcprack-sync-claude status
 
-Default target on Linux: ``~/.config/Claude/claude_desktop_config.json``. Only the
-``mcpServers`` key is updated; other keys and servers you added yourself are kept.
-The managed server names are remembered in
+Výchozí cíl na Linuxu je ``~/.config/Claude/claude_desktop_config.json``. Mění se
+jen klíč ``mcpServers``; ostatní klíče a servery, které jste přidali sami,
+zůstanou. Jména spravovaných serverů se ukládají do
 ``~/.local/state/mcprack-sync/<tool>.managed.json``.
 
 .. note::
 
-   ``--claude-code`` writes into ``~/.claude.json``, a file Claude Code itself
-   rewrites. The tool detects a concurrent save and merges again, but for a
-   project it is usually cleaner to use the secret-free ``.mcp.json`` described in
-   :doc:`../howto/connect-claude-code`.
+   ``--claude-code`` zapisuje do ``~/.claude.json``, tedy do souboru, který
+   Claude Code sám přepisuje. Nástroj souběžné uložení pozná a sloučení zopakuje,
+   pro projekt je ale obvykle čistší soubor ``.mcp.json`` bez tajemství popsaný
+   v :doc:`../howto/connect-claude-code`.
 
-Výchozí cíl na Linuxu: ``~/.config/Claude/claude_desktop_config.json``. Aktualizována je pouze klíč `mcpServers`; ostatní klíče a servery, které jste přidali sami, zůstanou neproměněné. Jména spravovaných serverů jsou uložena v ``mcpServers``.
----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Automatické aktualizace
+-----------------------
 
 .. code-block:: bash
 
    systemctl --user enable --now mcprack-sync-claude.timer
 
-Automatické aktualizace
+Časovač se spustí dvě minuty po startu systému a pak každou hodinu.
