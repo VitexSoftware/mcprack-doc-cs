@@ -24,7 +24,7 @@ Srovnávací tabulka
    * - Hlavní účel
      - Centrální brána k MCP serverům a modelům pro různé klienty
      - Chat s modely pro koncové uživatele
-   * - Licence
+   * - License
      - MIT (schválená OSI)
      - Open WebUI License. Kód do v0.6.5 je pod BSD-3-Clause; od v0.6.6 nelze
        odstranit značku Open WebUI, pokud nasazení nemá nejvýše 50 uživatelů za
@@ -97,7 +97,7 @@ Kde je silnější mcprack
   jiné (:doc:`credentials`).
 - **Evidence nákladů** za modely, nejen počtů tokenů (:doc:`../howto/llm-gateway`).
 - **Audit odhalující manipulaci** (:doc:`../security/audit-mirror`).
-- **Licence MIT** bez omezení týkajícího se značky.
+- **License MIT** bez omezení týkajícího se značky.
 - **Provoz na Debianu** s balíčky a Ansible a dokumentace k GDPR a CRA.
 
 Jak se vymezit
@@ -116,7 +116,7 @@ Zdroje
 
 Údaje o Open WebUI vycházejí z veřejné dokumentace, ne z vlastního testování:
 
-- `Licence <https://docs.openwebui.com/license>`_
+- `License <https://docs.openwebui.com/license>`_
 - `Podpora MCP <https://docs.openwebui.com/features/tools/mcp>`_
 - `Ověřování a přístup <https://docs.openwebui.com/features/authentication-access/>`_
 - `API klíče <https://docs.openwebui.com/features/authentication-access/api-keys>`_

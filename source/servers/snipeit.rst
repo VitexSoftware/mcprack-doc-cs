@@ -1,7 +1,7 @@
 mcp-server-snipeit
 ==================
 
-MCP server pro evidenci majetku **Snipe-IT**: majetek, licence, uživatelé,
+MCP server pro evidenci majetku **Snipe-IT**: majetek, license, uživatelé,
 spotřební materiál, příslušenství a související inventář. Doprovodný balíček:
 ``mcprack-mcp-server-snipeit``. Program: ``/usr/bin/mcp-server-snipeit``.
 
@@ -57,5 +57,5 @@ Režim jen pro čtení: měnící nástroje zůstávají vypnuté, dokud nenasta
 Nástroje
 --------
 
-Asi 40 nástrojů pro majetek, licence, uživatele a související záznamy a navíc dva
+Asi 40 nástrojů pro majetek, license, uživatele a související záznamy a navíc dva
 volitelné nástroje pro kvalitu dat, je-li nastaven posuzovací backend.
