@@ -105,15 +105,9 @@ Požadavky na samotný server
 
 Server registrovaný v mcpracku by měl:
 
-- mluvit protokolem MCP přes **stdio** (pro samostatné použití může nabízet
-  i HTTP);
-- být ve výchozím stavu **jen pro čtení**, s jednou výslovnou proměnnou pro
-  povolení zápisu, a prázdnou nebo nenastavenou hodnotu považovat za režim jen
-  pro čtení;
+- komunikovat prostřednictvím protokolu MCP přes **stdio** (pro samostatné použití může nabízet i HTTP);
+- být ve výchozím stavu **pouze pro čtení**, s jednou explicitní proměnnou pro povolení zápisu, a prázdnou či nenastavenou hodnotu považovat za režim pouze pro čtení;
 - brát přihlašovací údaje z proměnných prostředí;
-- na standardní výstup nevypisovat nic kromě MCP;
-- nastartovat během několika sekund (mcprack čeká na ``initialize``
-  ``MCP_PROXY_HANDSHAKE_TIMEOUT``, 15 s);
-- v autopkgtestu projít ``mcprack server probe /usr/bin/mcp-server-<name>`` —
-  příkaz skončí s kódem 0 jen po úplném handshake a ``tools/list``, což zároveň
-  dokazuje, že jsou nainstalované běhové závislosti.
+- na standardní výstup nevypisovat nic jiného než MCP;
+- spustit se během několika sekund (mcprack čeká na ``initialize``, s časovým limitem ``MCP_PROXY_HANDSHAKE_TIMEOUT`` — 15 s);
+- v autopkgtestu projít příkazem ``mcprack server probe /usr/bin/mcp-server-<name>`` — tento příkaz skončí s kódem 0 až po úplném handshaku a ``tools/list``, čímž zároveň prokáže, že jsou nainstalované běhové závislosti.
