@@ -1,6 +1,11 @@
 mcprack-sync-cline (doporučený agent)
 =====================================
 
+.. image:: /_static/logos/cline.png
+   :alt: cline logo
+   :width: 96px
+   :align: right
+
 mcprack doporučuje svým uživatelům jako AI agenta open-source **Cline CLI**
 (příkaz ``cline``, balíček ``cline-client``) s vlastním LLM.
 ``mcprack-sync-cline`` Cline nastaví jedním krokem: MCP servery, které jste si

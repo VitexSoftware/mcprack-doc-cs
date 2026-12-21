@@ -1,6 +1,11 @@
 mcp-server-cnb-cache
 ====================
 
+.. image:: /_static/logos/cnb-cache.png
+   :alt: cnb-cache logo
+   :width: 96px
+   :align: right
+
 MCP server pro kurzy **České národní banky**, převody měn a historii z instance
 `cnb-cache <https://github.com/Spoje-NET/CNB-Cache>`_. Doprovodný balíček:
 ``mcprack-mcp-server-cnb-cache``. Program: ``/usr/bin/mcp-server-cnb-cache``.

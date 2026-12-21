@@ -1,6 +1,11 @@
 mcp-server-netbox
 =================
 
+.. image:: /_static/logos/netbox.png
+   :alt: netbox logo
+   :width: 96px
+   :align: right
+
 MCP server **jen pro čtení** pro data o infrastruktuře z **NetBoxu** (původní
 projekt: ``netboxlabs/netbox-mcp-server``). Doprovodný balíček:
 ``mcprack-mcp-server-netbox``. Program: ``/usr/bin/mcp-server-netbox``.

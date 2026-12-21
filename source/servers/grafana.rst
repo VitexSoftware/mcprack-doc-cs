@@ -1,6 +1,11 @@
 mcp-server-grafana
 ==================
 
+.. image:: /_static/logos/grafana.png
+   :alt: grafana logo
+   :width: 96px
+   :align: right
+
 MCP server pro **Grafanu**: dashboardy, datové zdroje, dotazy do Prometheus
 a Loki, pravidla upozornění, incidenty a anotace. Doprovodný balíček:
 ``mcprack-mcp-server-grafana``. Program: ``/usr/bin/mcp-server-grafana``.

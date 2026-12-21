@@ -1,6 +1,11 @@
 mcp-server-webdriver
 ====================
 
+.. image:: /_static/logos/webdriver.png
+   :alt: webdriver logo
+   :width: 96px
+   :align: right
+
 MCP server, který dává AI agentovi přímý přístup k prohlížeči **Firefox** přes
 Selenium WebDriver: ovládání prohlížeče a k tomu informace z vývojářských nástrojů
 (chyby JavaScriptu, výstup konzole, nenačtené síťové zdroje, vypočtené CSS)

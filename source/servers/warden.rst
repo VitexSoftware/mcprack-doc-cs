@@ -1,6 +1,11 @@
 mcp-server-warden
 =================
 
+.. image:: /_static/logos/warden.png
+   :alt: warden logo
+   :width: 96px
+   :align: right
+
 MCP server pro **Vaultwarden / Bitwarden** přes Bitwarden CLI (``bw``): položky,
 kódy TOTP, poznámky, složky, organizace a Sends. Doprovodný balíček:
 ``mcprack-mcp-server-warden``. Program: ``/usr/bin/warden-mcp``.

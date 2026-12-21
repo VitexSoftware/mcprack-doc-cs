@@ -1,6 +1,11 @@
 mcp-server-googleoffice
 =======================
 
+.. image:: /_static/logos/googleoffice.png
+   :alt: googleoffice logo
+   :width: 96px
+   :align: right
+
 MCP server pro **Google Workspace** (Gmail, Calendar, Drive, Docs, Sheets,
 Slides, Forms, Tasks, Contacts, Chat); původní projekt:
 ``taylorwilsdon/google_workspace_mcp``. Doprovodný balíček:

@@ -1,6 +1,11 @@
 mcp-server-email
 ================
 
+.. image:: /_static/logos/email.png
+   :alt: email logo
+   :width: 96px
+   :align: right
+
 MCP server pro **čtení, vyhledávání, třídění a odesílání e-mailů** přes IMAP a
 SMTP (původní projekt: ``Wh1isper/mcp-email-server``). Doprovodný balíček:
 ``mcprack-mcp-server-email``. Program: ``/usr/bin/mcp-server-email``.

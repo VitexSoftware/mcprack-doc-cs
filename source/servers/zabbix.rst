@@ -1,6 +1,11 @@
 mcp-server-zabbix
 =================
 
+.. image:: /_static/logos/zabbix.png
+   :alt: zabbix logo
+   :width: 96px
+   :align: right
+
 MCP server, který dává **úplný přístup k Zabbix API přes tři nástroje** (Zabbix
 6.0+; původní projekt: ``mpeirone/zabbix-mcp-server``). Doprovodný balíček:
 ``mcprack-mcp-server-zabbix``. Program: ``/usr/bin/mcp-server-zabbix``.

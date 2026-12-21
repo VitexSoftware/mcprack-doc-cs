@@ -1,6 +1,11 @@
 mcprack-sync-claude
 ===================
 
+.. image:: /_static/logos/claude.png
+   :alt: claude logo
+   :width: 96px
+   :align: right
+
 Udržuje konfiguraci MCP pro **Claude Desktop** — a volitelně i **Claude Code** —
 v souladu s katalogem mcprack. Postaveno na :doc:`mcprack-client`.
 

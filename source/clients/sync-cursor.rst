@@ -1,6 +1,11 @@
 mcprack-sync-cursor
 ===================
 
+.. image:: /_static/logos/cursor.png
+   :alt: cursor logo
+   :width: 96px
+   :align: right
+
 Udržuje soubor ``mcp.json`` editoru **Cursor** v souladu s mcprack. Postaveno na
 :doc:`mcprack-client`; klíč mapy serverů je ``mcpServers``.
 

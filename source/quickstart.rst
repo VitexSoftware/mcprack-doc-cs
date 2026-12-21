@@ -64,7 +64,7 @@ musí si nastavit dvoufaktorové ověření (:doc:`security/two-factor`).
          https://mcprack.example.com/proxy/mcp/aggregate \
        --header "Authorization: Bearer $MCPRACK_TOKEN"
 
-Přesné příkazy pro vaše servery najdete na stránce *View & Copy* klienta
+Přesné příkazy pro vaše servery najdete na stránce *Konfigurace klienta* po výběru klienta
 ``claude-code``. Viz :doc:`howto/connect-claude-code`.
 
 .. figure:: /_static/screenshots/overview.png

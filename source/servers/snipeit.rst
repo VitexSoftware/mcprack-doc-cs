@@ -1,6 +1,11 @@
 mcp-server-snipeit
 ==================
 
+.. image:: /_static/logos/snipeit.png
+   :alt: snipeit logo
+   :width: 96px
+   :align: right
+
 MCP server pro evidenci majetku **Snipe-IT**: majetek, license, uživatelé,
 spotřební materiál, příslušenství a související inventář. Doprovodný balíček:
 ``mcprack-mcp-server-snipeit``. Program: ``/usr/bin/mcp-server-snipeit``.

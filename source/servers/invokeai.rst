@@ -1,6 +1,11 @@
 mcp-server-invokeai
 ===================
 
+.. image:: /_static/logos/invokeai.png
+   :alt: invokeai logo
+   :width: 96px
+   :align: right
+
 MCP server pro generování obrázků v **InvokeAI**: z textu, z obrázku a
 zvětšování proti místní instanci InvokeAI. Doprovodný balíček:
 ``mcprack-mcp-server-invokeai``. Program: ``/usr/bin/mcp-server-invokeai``.

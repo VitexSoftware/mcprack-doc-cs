@@ -1,6 +1,11 @@
 mcp-server-librenms
 ===================
 
+.. image:: /_static/logos/librenms.png
+   :alt: librenms logo
+   :width: 96px
+   :align: right
+
 MCP server pro monitoring sítě **LibreNMS** (113 nástrojů): zařízení, porty,
 upozornění, inventář, lokality, služby, logy, grafy, účtování, pollery a
 konfigurace z Oxidized. Jde o fork projektu `mhajder/librenms-mcp

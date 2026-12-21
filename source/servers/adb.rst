@@ -1,6 +1,11 @@
 mcp-server-adb
 ==============
 
+.. image:: /_static/logos/adb.png
+   :alt: adb logo
+   :width: 96px
+   :align: right
+
 MCP server, který přes **ADB ovládá telefon s Androidem**: hovory, textové
 zprávy, kontakty, aplikace, práci s obrazovkou a média. Vychází z pluginu
 ``phone-mcp``. Doprovodný balíček: ``mcprack-mcp-server-adb``. Program:

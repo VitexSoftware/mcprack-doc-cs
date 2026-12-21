@@ -1,6 +1,11 @@
 mcp-server-ollama
 =================
 
+.. image:: /_static/logos/ollama.png
+   :alt: ollama logo
+   :width: 96px
+   :align: right
+
 MCP server, který zpřístupňuje místní modely **Ollama** jako nástroje:
 list/show/ps, chat, generování, embeddingy, pull/delete a volitelně zapínaný
 nástroj pro spouštění kódu. Doprovodný balíček: ``mcprack-mcp-server-ollama``.

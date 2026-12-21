@@ -1,6 +1,11 @@
 mcp-server-cc-token-saver
 =========================
 
+.. image:: /_static/logos/cc-token-saver.png
+   :alt: cc-token-saver logo
+   :width: 96px
+   :align: right
+
 MCP server, který **deleguje jednoduché úlohy na lokální LLM** (jakýkoli endpoint
 kompatibilní s OpenAI, například Ollama nebo LM Studio), takže cloudový asistent
 spotřebuje méně tokenů. Doprovodný balíček:

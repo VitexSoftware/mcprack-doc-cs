@@ -1,6 +1,11 @@
 mcp-server-ms-365
 =================
 
+.. image:: /_static/logos/ms-365.png
+   :alt: ms-365 logo
+   :width: 96px
+   :align: right
+
 MCP server pro **Microsoft 365** přes Graph API: pošta, kalendář a úkoly
 (původní projekt: ``Softeria/ms-365-mcp-server``). Program si ponechává původní
 název. Doprovodný balíček: ``mcprack-mcp-server-ms-365``. Program:

@@ -1,6 +1,11 @@
 mcp-server-semaphore
 ====================
 
+.. image:: /_static/logos/semaphore.png
+   :alt: semaphore logo
+   :width: 96px
+   :align: right
+
 MCP server pro **Semaphore UI**, webové rozhraní k Ansible. Doprovodný balíček:
 ``mcprack-mcp-server-semaphore``. Program: ``/usr/bin/mcp-server-semaphore``
 (``semaphore-mcp`` je alias). Adresář se zdroji původního projektu je

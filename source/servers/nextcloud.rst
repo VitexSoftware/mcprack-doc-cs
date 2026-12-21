@@ -1,6 +1,11 @@
 mcp-server-nextcloud
 ====================
 
+.. image:: /_static/logos/nextcloud.png
+   :alt: nextcloud logo
+   :width: 96px
+   :align: right
+
 MCP server pro **Nextcloud**: poznámky, kalendář, kontakty, soubory (WebDAV),
 Deck, Talk, pošta, novinky, Collectives a sdílení. Doprovodný balíček:
 ``mcprack-mcp-server-nextcloud``. Program: ``/usr/bin/mcp-server-nextcloud``.

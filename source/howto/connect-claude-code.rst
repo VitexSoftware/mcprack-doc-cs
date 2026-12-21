@@ -48,7 +48,7 @@ Postup krok za krokem
 
 3. **Přidejte agregovaný server**, buď uložením staženého souboru jako
    ``.mcp.json`` (úroveň project; Claude Code se každého člověka jednou zeptá na
-   schválení projektového serveru), nebo příkazem ze stránky *View & Copy*:
+   schválení projektového serveru), nebo příkazem ze stránky *Konfigurace klienta*:
 
    .. code-block:: bash
 

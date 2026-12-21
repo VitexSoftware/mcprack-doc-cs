@@ -1,6 +1,11 @@
 mcp-server-redmine
 ==================
 
+.. image:: /_static/logos/redmine.png
+   :alt: redmine logo
+   :width: 96px
+   :align: right
+
 MCP server pro **Redmine** (původní projekt: ``jztan/redmine-mcp-server``):
 projekty, úkoly, vykazování času, wiki, verze a soubory. Doprovodný balíček:
 ``mcprack-mcp-server-redmine``. Program: ``/usr/bin/mcp-server-redmine``.

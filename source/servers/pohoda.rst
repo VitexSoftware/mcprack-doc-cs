@@ -1,6 +1,11 @@
 mcp-server-pohoda
 =================
 
+.. image:: /_static/logos/pohoda.png
+   :alt: pohoda logo
+   :width: 96px
+   :align: right
+
 MCP server pro účetnictví **Stormware Pohoda** přes XML API mServeru: faktury,
 objednávky, zásoby a kontakty. Doprovodný balíček: ``mcprack-mcp-server-pohoda``.
 Program: ``/usr/bin/mcp-server-pohoda``.

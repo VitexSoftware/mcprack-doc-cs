@@ -1,6 +1,11 @@
 mcprack-sync-omp
 ================
 
+.. image:: /_static/logos/omp.png
+   :alt: omp logo
+   :width: 96px
+   :align: right
+
 ``mcprack-sync-omp`` sloučí MCP servery, které jste si vybrali v mcprack, do
 konfigurace agenta `oh-my-pi <https://github.com/can1357/oh-my-pi>`_ (``omp``).
 Staví na :doc:`mcprack-client`. Samotný oh-my-pi se instaluje zvlášť.

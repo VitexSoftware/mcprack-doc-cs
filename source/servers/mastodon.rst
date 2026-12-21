@@ -1,6 +1,11 @@
 mcp-server-mastodon
 ===================
 
+.. image:: /_static/logos/mastodon.png
+   :alt: mastodon logo
+   :width: 96px
+   :align: right
+
 MCP server pro sociální síť **Mastodon**. Doprovodný balíček:
 ``mcprack-mcp-server-mastodon``. Program: ``/usr/bin/mcp-server-mastodon``
 (``mastodon-mcp`` je alias).

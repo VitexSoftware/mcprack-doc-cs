@@ -1,6 +1,11 @@
 mcp-server-ipex
 ===============
 
+.. image:: /_static/logos/ipex.png
+   :alt: ipex logo
+   :width: 96px
+   :align: right
+
 MCP server pro **IPEX** B2B API pro VoIP a mobilní služby: zákazníci, čísla,
 hovory a faktury. Doprovodný balíček: ``mcprack-mcp-server-ipex``. Program:
 ``/usr/bin/mcp-server-ipex``.

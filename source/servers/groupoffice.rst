@@ -1,6 +1,11 @@
 mcp-server-groupoffice
 ======================
 
+.. image:: /_static/logos/groupoffice.png
+   :alt: groupoffice logo
+   :width: 96px
+   :align: right
+
 MCP server pro groupware **GroupOffice** postavený na FastMCP. Komunikuje
 s dávkovým RPC API GroupOffice ve stylu JMAP. Doprovodný balíček:
 ``mcprack-mcp-server-groupoffice``. Program:

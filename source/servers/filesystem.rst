@@ -1,6 +1,11 @@
 mcp-server-filesystem
 =====================
 
+.. image:: /_static/logos/filesystem.png
+   :alt: filesystem logo
+   :width: 96px
+   :align: right
+
 MCP server zpřístupňující operace se **souborovým systémem** Linuxu, postavený na
 FastMCP. Doprovodný balíček: ``mcprack-mcp-server-filesystem``. Program:
 ``/usr/bin/mcp-server-filesystem``.

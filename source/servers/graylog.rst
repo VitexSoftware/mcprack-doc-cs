@@ -1,6 +1,11 @@
 mcp-server-graylog
 ==================
 
+.. image:: /_static/logos/graylog.png
+   :alt: graylog logo
+   :width: 96px
+   :align: right
+
 MCP server pro správu logů v **Graylogu**. Běží v jednom ze dvou režimů:
 ``bridge`` přeposílá na experimentální vestavěný MCP endpoint (``/api/mcp``)
 Graylogu 7.1+, ``api`` poskytuje pevnou sadu nástrojů REST jen pro čtení.

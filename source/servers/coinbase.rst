@@ -1,6 +1,11 @@
 mcp-server-coinbase
 ===================
 
+.. image:: /_static/logos/coinbase.png
+   :alt: coinbase logo
+   :width: 96px
+   :align: right
+
 MCP server pro **Coinbase Advanced Trade API**: zůstatky účtů, tržní data a
 pokyny k obchodu. Balíček: ``coinbase-mcp-server``; doprovodný balíček:
 ``mcprack-mcp-server-coinbase``. Program: ``/usr/bin/coinbase-mcp-server``.

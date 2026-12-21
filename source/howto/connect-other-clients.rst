@@ -31,7 +31,7 @@ je agregovaný endpoint uživatele. Zpřístupňuje jen servery, které má dan�
 uživatel zapnuté, povolené a vybrané. Chcete-li místo toho jednu položku (a URL
 relé) na každý vybraný server, použijte ``?mode=servers`` nebo ``--per-server``.
 
-V katalogu použijte *Download Config* nebo *View & Copy*, případně:
+V katalogu použijte *Download Config* nebo *Konfigurace klienta*, případně:
 
 .. code-block:: bash
 

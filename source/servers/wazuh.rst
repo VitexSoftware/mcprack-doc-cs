@@ -1,6 +1,11 @@
 mcp-server-wazuh
 ================
 
+.. image:: /_static/logos/wazuh.png
+   :alt: wazuh logo
+   :width: 96px
+   :align: right
+
 MCP server pro **Wazuh 5**. Čte API manageru (port 55000: agenti, skupiny,
 cluster, MITRE) a indexer (port 9200: události, nálezy, stav zranitelností).
 Doprovodný balíček: ``mcprack-mcp-server-wazuh``. Program:

@@ -1,6 +1,11 @@
 mcp-server-twitter
 ==================
 
+.. image:: /_static/logos/twitter.png
+   :alt: twitter logo
+   :width: 96px
+   :align: right
+
 MCP server pro **X (Twitter)** přes API v2: vyhledávání, časové osy, uživatelé,
 sledující, zmínky, publikování, lajky a záložky. Doprovodný balíček:
 ``mcprack-mcp-server-twitter``. Program: ``/usr/bin/mcp-server-twitter``.

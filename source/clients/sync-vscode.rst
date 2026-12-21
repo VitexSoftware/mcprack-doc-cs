@@ -1,6 +1,11 @@
 mcprack-sync-vscode
 ===================
 
+.. image:: /_static/logos/vscode.png
+   :alt: vscode logo
+   :width: 96px
+   :align: right
+
 Udržuje soubor ``mcp.json`` pro **VS Code / GitHub Copilot** v souladu
 s mcprack. Postaveno na :doc:`mcprack-client`. VS Code pojmenovává mapu serverů
 ``servers`` (ne ``mcpServers``) a nástroj si od mcpracku vyžádá formát

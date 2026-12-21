@@ -1,6 +1,11 @@
 mcp-server-multiflexi
 =====================
 
+.. image:: /_static/logos/multiflexi.png
+   :alt: multiflexi logo
+   :width: 96px
+   :align: right
+
 MCP server pro API **MultiFlexi**: aplikace, úlohy, firmy, uživatelé, šablony
 spuštění, přihlašovací údaje a zdroje událostí. Doprovodný balíček:
 ``mcprack-mcp-server-multiflexi``. Program: ``/usr/bin/mcp-server-multiflexi``.

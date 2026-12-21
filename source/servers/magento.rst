@@ -1,6 +1,11 @@
 mcp-server-magento
 ==================
 
+.. image:: /_static/logos/magento.png
+   :alt: magento logo
+   :width: 96px
+   :align: right
+
 MCP server pro **Magento 2** přes jeho REST API: produkty, sklad, kategorie,
 objednávky a tržby. Napsaný v Node.js. Doprovodný balíček:
 ``mcprack-mcp-server-magento``. Program: ``/usr/bin/mcp-server-magento``.

@@ -1,6 +1,11 @@
 mcp-server-linkedin
 ===================
 
+.. image:: /_static/logos/linkedin.png
+   :alt: linkedin logo
+   :width: 96px
+   :align: right
+
 MCP server, který čte **LinkedIn** přes vaši vlastní relaci v prohlížeči
 (původní projekt: ``stickerdaniel/linkedin-mcp-server``): profily, firmy,
 pracovní nabídky, doručené zprávy a žádosti o spojení. Doprovodný balíček:

@@ -1,6 +1,11 @@
 mcp-server-facebook
 ===================
 
+.. image:: /_static/logos/facebook.png
+   :alt: facebook logo
+   :width: 96px
+   :align: right
+
 MCP server pro **facebookovou stránku**: příspěvky, komentáře, plánování a
 odpovědi v Messengeru. Doprovodný balíček: ``mcprack-mcp-server-facebook``.
 Program: ``/usr/bin/mcp-server-facebook``.

@@ -1,6 +1,11 @@
 mcp-server-abraflexi
 ====================
 
+.. image:: /_static/logos/abraflexi.png
+   :alt: abraflexi logo
+   :width: 96px
+   :align: right
+
 MCP server pro ERP **AbraFlexi** postavený na FastMCP a ``python-abraflexi``.
 Doprovodný balíček: ``mcprack-mcp-server-abraflexi``. Program:
 ``/usr/bin/mcp-server-abraflexi`` (``abraflexi-mcp`` je zastaralý alias).

@@ -1,6 +1,11 @@
 mcp-server-wakatime
 ===================
 
+.. image:: /_static/logos/wakatime.png
+   :alt: wakatime logo
+   :width: 96px
+   :align: right
+
 MCP server, který přes stdio zpřístupňuje souhrny z **WakaTime**. Doprovodný
 balíček: ``mcprack-mcp-server-wakatime``. Program:
 ``/usr/bin/mcp-server-wakatime``.

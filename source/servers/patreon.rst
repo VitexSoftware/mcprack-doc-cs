@@ -1,6 +1,11 @@
 mcp-server-patreon
 ==================
 
+.. image:: /_static/logos/patreon.png
+   :alt: patreon logo
+   :width: 96px
+   :align: right
+
 MCP server pro data vašeho účtu tvůrce na **Patreonu** přes stdio. Doprovodný
 balíček: ``mcprack-mcp-server-patreon``. Program:
 ``/usr/bin/mcp-server-patreon``.

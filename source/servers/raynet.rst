@@ -1,6 +1,11 @@
 mcp-server-raynet
 =================
 
+.. image:: /_static/logos/raynet.png
+   :alt: raynet logo
+   :width: 96px
+   :align: right
+
 MCP server pro REST API **Raynet CRM**: obchodní případy, firmy, osoby, leady a
 aktivity. 32 čtecích a 27 zápisových nástrojů. Doprovodný balíček:
 ``mcprack-mcp-server-raynet``. Program: ``/usr/bin/mcp-server-raynet``.
