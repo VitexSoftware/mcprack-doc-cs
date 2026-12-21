@@ -21,6 +21,13 @@ ztratíte přístup. Smazáním instance se odstraní i její konfigurace a tajn
 Server musí dovolovat uživatelské přepsání konfigurace. Jeden uživatel může
 mít nejvýše deset instancí jednoho serveru.
 
+Logo služby a ikona balíčku
+---------------------------
+
+Přehledy serverů ukazují logo služby, ke které se server připojuje, například
+AbraFlexi. Na stránce serveru je navíc malý odznak s ikonou debianího balíčku.
+Server bez loga služby ukazuje ikonu balíčku.
+
 Vlastní ikony
 -------------
 

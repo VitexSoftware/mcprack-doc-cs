@@ -49,7 +49,7 @@ musí si nastavit dvoufaktorové ověření (:doc:`security/two-factor`).
 
    Stránka MCP servers: vyberte servery, které půjdou do agregovaného endpointu
 
-1. Otevřete *MCP servers*, přihlaste se k odběru *Filesystem MCP Server* a uložte.
+1. Otevřete *MCP servers*, přepněte *Filesystem MCP Server* na *Subscribe* (uloží se okamžitě).
    Pokud vám administrátor přístup nepovolil, otevřete kartu serveru a požádejte
    o něj.
 2. Vraťte se na přehled. Ukazuje agregovanou URL a servery, které jsou přes ni

@@ -30,8 +30,8 @@ Povolení serverů
 
 Uživatelé mohou o přístup také požádat z karty zakázaného serveru. Čekající
 žádosti vyřídíte v *Admin → Access Requests*. Schválením žádosti uživatel smí
-server používat, ale k odběru se automaticky nepřihlásí; musí si ho vybrat na
-stránce *MCP servers*. Zamítnutou žádost lze později podat znovu.
+server používat, ale k odběru se automaticky nepřihlásí; musí si ho na stránce
+*MCP servers* přepnout na *Subscribe*. Zamítnutou žádost lze později podat znovu.
 
 Předvyberte uživateli servery (to, co skončí v jeho vygenerované konfiguraci):
 
