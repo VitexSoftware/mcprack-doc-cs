@@ -82,6 +82,42 @@ Do ``/etc/mcprack/env``:
    # nebo LLM_UPSTREAM_API_KEY=...
    LLM_UPSTREAM_TIMEOUT=600
 
+Více LLM serverů
+~~~~~~~~~~~~~~~~
+
+Modely ``local`` mohou běžet na několika strojích s llama.cpp, na každém s
+vlastní sadou modelů. ``LLM_UPSTREAM_*`` zůstává backendem jménem ``local``,
+další se přidávají na stránce **Správa → LLM backendy**, přes
+``GET``/``POST /api/v1/admin/llm/backends`` a ``PUT``/``DELETE …/backends/<name>``
+nebo z příkazové řádky:
+
+.. code-block:: bash
+
+   sudo mcprack llm backend add gpu2 --url http://10.0.0.2:8080/v1 --max-parallel 4 --api-key-file -
+   sudo mcprack llm sync                  # nebo: llm sync --backend gpu2
+   sudo mcprack llm backend list
+   sudo mcprack llm backend test gpu2
+   sudo mcprack llm backend set gpu2 --disable
+
+Model nabízený více backendy je v katalogu **jen jednou** a má jednu cenu. Pro
+každé volání mcprack vybírá v tomto pořadí: stroj s volným slotem
+(``max_parallel``, zadejte hodnotu ``--parallel`` z llama-server), stroj, který
+témuž uživateli a klientovi odpověděl v posledních 10 minutách (prompt cache),
+stroj s již načteným modelem, a nakonec nejméně vytížený s nižší ``priority``.
+Když se stroj nedá kontaktovat nebo vrátí 502/503/504, volání převezme další a
+nedostupný se 30 s vynechává. Odmítnutý požadavek ani požadavek, kterému během
+výpočtu vypršel čas, se neopakuje.
+
+- Pod jedním id modelu musí na všech strojích běžet tentýž model ve stejné
+  kvantizaci; mcprack to neověří. Stroj s menším kontextem se použije jen tehdy,
+  když volání nemůže převzít jiný (stránka **LLM modely** na to upozorní).
+- Jedno volání běží na jednom stroji: více strojů znamená více souběžných
+  volání, ne rychlejší odpověď ani větší model.
+- Každé běžící volání drží vlákno gunicornu; s více stroji zvyšte
+  ``GUNICORN_THREADS``.
+- Ledger spotřeby zaznamenává backend (``llm usage --group-by backend``, jen
+  pro správce). Klíče se ukládají šifrovaně a znovu se nezobrazují.
+
 OpenRouter.ai jako druhý upstream
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -369,7 +405,8 @@ Spotřeba
   (scope ``profile:read`` nebo ``llm:access``),
 - ``GET /api/v1/admin/llm/usage?month=2026-12&group_by=user&usd_czk=21.5`` —
   všichni uživatelé (podklad k fakturaci),
-- ``group_by``: ``user``, ``model``, ``client``, ``day``, ``month``;
+- ``group_by``: ``user``, ``model``, ``client``, ``day``, ``month``, ``backend``
+  (``user`` a ``backend`` jen pro správce);
   ``from``/``to`` (``to`` je výlučné) místo ``month``.
 
 Každý uživatel vidí svou spotřebu (volání, tokeny, cenu v USD za měsíc,
