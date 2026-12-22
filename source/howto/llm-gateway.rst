@@ -99,6 +99,12 @@ nebo z příkazové řádky:
    sudo mcprack llm backend test gpu2
    sudo mcprack llm backend set gpu2 --disable
 
+.. figure:: /_static/screenshots/admin-llm-backends.png
+   :alt: Správa → LLM backendy
+   :width: 100%
+
+   Správa → LLM backendy
+
 Model nabízený více backendy je v katalogu **jen jednou** a má jednu cenu. Pro
 každé volání mcprack vybírá v tomto pořadí: stroj s volným slotem
 (``max_parallel``, zadejte hodnotu ``--parallel`` z llama-server), stroj, který
@@ -114,7 +120,8 @@ výpočtu vypršel čas, se neopakuje.
 - Jedno volání běží na jednom stroji: více strojů znamená více souběžných
   volání, ne rychlejší odpověď ani větší model.
 - Každé běžící volání drží vlákno gunicornu; s více stroji zvyšte
-  ``GUNICORN_THREADS``.
+  ``GUNICORN_THREADS``. Na příliš malý počet upozorní stránka **Source LLM
+  Diagnostics**.
 - Ledger spotřeby zaznamenává backend (``llm usage --group-by backend``, jen
   pro správce). Klíče se ukládají šifrovaně a znovu se nezobrazují.
 
