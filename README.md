@@ -11,7 +11,7 @@
 - **Základní koncepty** — architektura, relay a tokeny, řízení přístupu, přihlašovací údaje, audit
 - **Návody** — registrace serverů, udělení přístupu, připojení Claude Code a dalších klientů, OAuth, ověření konfigurace, rotace klíčů, monitoring
 - **Zabezpečení** — autentizace, dvoufaktorová autentizace, opětovné ověření identity, zásady příkazů a URL, auditní zrcadlo, kontrolní seznam pro vystavení internetu
-- **Klientské nástroje** — `mcprack-client`, `mcprack-sync-claude`, `-cursor`, `-vscode`
+- **Klientské nástroje** — `mcprack-client`, `mcprack-sync-claude`, `-cursor`, `-vscode`, `mcprack-tui`
 - **Automatizace** — kolekce Ansible `vitexsoftware.mcprack`
 - **Servery MCP s doprovodným balíčkem** — AbraFlexi, CNB Cache, Datovka, Facebook, filesystem, Grafana, Graylog, GroupOffice, IPEX, LibreNMS, Mastodon, Ollama, Pohoda, Relate, Semaphore, Snipe-IT, Subreg, Twitter/X, Wazuh, WebDriver a další
 - **Reference** — konfigurace, CLI, REST API, formáty klientů, řešení potíží
@@ -65,5 +65,6 @@ Viz [AGENTS.md](AGENTS.md). Základní pravidla: čeština; činný rod; osloven
 | [mcprack-sync-claude](https://github.com/VitexSoftware/mcprack-sync-claude) | Synchronizace Claude Desktop / Claude Code |
 | [mcprack-sync-cursor](https://github.com/VitexSoftware/mcprack-sync-cursor) | Synchronizace Cursor |
 | [mcprack-sync-vscode](https://github.com/VitexSoftware/mcprack-sync-vscode) | Synchronizace VS Code / Copilot |
+| [mcprack-tui](https://github.com/VitexSoftware/mcprack-tui) | Terminálová aplikace |
 | [mcprack-ansible-collection](https://github.com/VitexSoftware/mcprack-ansible-collection) | Kolekce Ansible |
 | [mcp-server-\*](https://github.com/VitexSoftware/mcprack#mcp-server-projects) – doprovodné projekty | Servery MCP s doprovodným balíčkem `mcprack-mcp-server-*` — viz `source/servers/` |

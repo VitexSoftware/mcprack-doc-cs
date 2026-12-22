@@ -92,6 +92,8 @@ Související projekty
        `-hermes <https://github.com/VitexSoftware/mcprack-sync-hermes>`_,
        `-omp <https://github.com/VitexSoftware/mcprack-sync-omp>`_
      - Udržují MCP konfiguraci klienta v souladu s mcprackem
+   * - `mcprack-tui <https://github.com/VitexSoftware/mcprack-tui>`_
+     - Terminálová aplikace pro správu instance mcprack
    * - `mcprack-ansible-collection <https://github.com/VitexSoftware/mcprack-ansible-collection>`_
      - Kolekce pro Ansible ``vitexsoftware.mcprack``
    * - ``mcp-server-*``
@@ -181,6 +183,7 @@ Obsah
    clients/sync-vscode
    clients/sync-hermes
    clients/sync-omp
+   clients/mcprack-tui
 
 .. toctree::
    :maxdepth: 2

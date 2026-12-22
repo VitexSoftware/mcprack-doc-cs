@@ -3,6 +3,7 @@ REST API
 
 API je pod ``/api/v1``. Strojově čitelný popis najdete na
 ``/api/v1/openapi.json`` (OpenAPI 3).
+Hotovým terminálovým klientem tohoto API je :doc:`../clients/mcprack-tui`.
 
 Ověřování
 ---------
