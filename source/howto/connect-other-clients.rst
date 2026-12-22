@@ -23,39 +23,57 @@ Připojení dalších klientů
      - ``vscode`` (alias ``copilot``)
      - Linux ``~/.config/Code/User/mcp.json`` (uživatelský profil)
 
+Stránka Konfigurace klienta
+---------------------------
+
+Na stránce *Konfigurace klienta* (``/client-config``) vyberete aplikaci, ve
+které chcete mcprack používat. Seznam lze filtrovat psaním a doporučený klient
+je označen hvězdičkou. Záložka *Automaticky* ukáže příkazy, které nainstalují
+synchronizační nástroj, jenž pak udržuje vaše servery aktuální.
+
+.. figure:: /_static/screenshots/client-config.png
+   :alt: Konfigurace klienta: výběr aplikace a automatické nastavení
+   :width: 100%
+
+   Výběr aplikace a automatické nastavení
+
+Záložka *Ručně* obsahuje hotovou konfiguraci ke zkopírování nebo stažení.
+
+.. figure:: /_static/screenshots/client-config-manual.png
+   :alt: Konfigurace klienta: ruční nastavení
+   :width: 100%
+
+   Ruční nastavení
+
 Stažení
 -------
 
-Konfigurace klienta má ve výchozím stavu jedinou položku ``mcprack``, jejíž URL
-je agregovaný endpoint uživatele. Zpřístupňuje jen servery, které má daný
-uživatel zapnuté, povolené a vybrané. Chcete-li místo toho jednu položku (a URL
-relé) na každý vybraný server, použijte ``?mode=servers`` nebo ``--per-server``.
+Konfigurace klienta obsahuje jednu položku (a URL relé) na každý vybraný
+server, který má uživatel zapnutý a povolený. Chcete-li více serverů pod jednou
+URL, vytvořte skupinu serverů (viz níže).
 
-V katalogu použijte *Download Config* nebo *Konfigurace klienta*, případně:
+Stejnou konfiguraci lze získat i z API nebo z příkazové řádky:
 
 .. code-block:: bash
 
    curl -H "Authorization: Bearer $TOKEN" \
         https://mcprack.example.com/api/v1/me/config/cursor
-   curl -H "Authorization: Bearer $TOKEN" \
-        'https://mcprack.example.com/api/v1/me/config/cursor?mode=servers'
    sudo mcprack user config download alice vscode --out mcp.json
-   sudo mcprack user config download alice vscode --per-server --out mcp.json
 
 ``user config download`` vytvoří soubor s právy ``0600``.
 
 .. warning::
 
-  Formáty ``claude``, ``cursor``, ``copilot`` a ``vscode`` mají v agregované URL
+  Formáty ``claude``, ``cursor``, ``copilot`` a ``vscode`` mají v URL
   podepsaný token uživatele. Soubor je přihlašovací údaj: neukládejte ho do
   repozitáře.
 
 Skupiny serverů jako samostatné endpointy
 -----------------------------------------
 
-Agregát zpřístupňuje všechny servery, které odebíráte. Malý lokální model nebo
-bezobslužný agent s jediným úkolem pracuje lépe s několika servery, proto je i
-každá **skupina serverů** (*Servers → Groups*) agregovaným endpointem:
+Malý lokální model nebo
+bezobslužný agent s jediným úkolem pracuje lépe s několika servery, proto je
+každá **skupina serverů** (*Servers → Groups*) agregovaným endpointem s jedinou URL:
 
 .. code-block:: text
 
@@ -65,7 +83,7 @@ každá **skupina serverů** (*Servers → Groups*) agregovaným endpointem:
 Obsluhuje ty servery skupiny, které smíte používat (vypnuté a zakázané se
 vynechají; není-li použitelný žádný → ``403``), a nikdy nemění vaše odběry.
 Skupina vlastněná někým jiným funguje, pokud je sdílená s vámi nebo se všemi.
-Názvy nástrojů jsou stejné jako v úplném agregátu. Administrátoři spravují
+Administrátoři spravují
 skupiny libovolného uživatele příkazem ``mcprack user preset list|set|delete``.
 
 Úlohy MultiFlexi

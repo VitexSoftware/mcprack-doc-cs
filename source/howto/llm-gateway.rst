@@ -255,6 +255,12 @@ agenta. Klíč se zobrazí **jednou**; vytvoření dalšího pro stejného agent
 a stroj předchozí zneplatní a klíče lze na téže stránce zrušit. Osobní tokeny
 pro jiné účely (``mcprack-sync-*``, MCP relay) jsou na ``/account/tokens``.
 
+.. figure:: /_static/screenshots/account-llm.png
+   :alt: LLM gateway: adresa a modely, nový klíč s nastavením agenta a seznam klíčů
+   :width: 100%
+
+   Adresa a modely, právě vytvořený klíč s nastavením a vaše klíče
+
 Makra v prostředí serveru
 -------------------------
 
