@@ -105,6 +105,16 @@ nebo z příkazové řádky:
 
    Správa → LLM backendy
 
+Spojení se všemi zdroji ověříte na stránce **Source LLM Diagnostics** tlačítkem
+**Test source LLM connectivity**. Když je všechno v pořádku, má každý zdroj
+výsledek *reachable* a vypsané své modely:
+
+.. figure:: /_static/screenshots/admin-llm-diagnostics.png
+   :alt: Source LLM Diagnostics po úspěšném testu
+   :width: 100%
+
+   Source LLM Diagnostics po úspěšném testu
+
 Model nabízený více backendy je v katalogu **jen jednou** a má jednu cenu. Pro
 každé volání mcprack vybírá v tomto pořadí: stroj s volným slotem
 (``max_parallel``, zadejte hodnotu ``--parallel`` z llama-server), stroj, který
