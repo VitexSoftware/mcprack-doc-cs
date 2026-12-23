@@ -20,3 +20,4 @@ debian/*.substvars
 debian/debhelper-build-stamp
 debian/files
 debian/mcprack-doc-cs/
+.doctor-rst.cache
