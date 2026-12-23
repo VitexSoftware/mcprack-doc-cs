@@ -14,6 +14,12 @@ počítači. Rozhraní je v angličtině a v češtině.
 Nejde o synchronizační nástroj: sama konfiguraci AI klienta nemění. Nestaví ani
 na :doc:`mcprack-client`, čte ale stejné soubory ``client.env``.
 
+.. figure:: /_static/screenshots/mcprack-tui.png
+   :alt: mcprack-tui s terminály agentů, oknem chatu a výběrem modelu
+   :width: 100%
+
+   mcprack-tui s terminály agentů (omp, Claude Code, Hermes, Cline), oknem chatu a výběrem modelu
+
 Instalace
 ---------
 
