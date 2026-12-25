@@ -33,6 +33,11 @@ s běžnou agregovanou URL.
      - ``mcp.json``
      - ``mcpServers``
      - Podepsaný token v cestě URL
+   * - ``codex``
+     - ``~/.codex/config.toml``
+     - ``mcp_servers`` (TOML)
+     - ``bearer_token_env_var = "MCPRACK_TOKEN"`` (hodnota v ``~/.codex/.env``;
+       s OAuth žádný: ``codex mcp login <name>``)
    * - ``hermes``
      - ``~/.hermes/config.yaml``
      - ``mcp_servers``

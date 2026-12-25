@@ -34,6 +34,8 @@ Na stránce **Skills** zaškrtněte, které chcete, a synchronizujte jako obvykl
      - ``~/.claude/skills``
    * - ``mcprack-sync-cline``
      - ``~/.cline/skills`` (``$CLINE_DIR/skills``)
+   * - ``mcprack-sync-codex``
+     - ``~/.agents/skills``
    * - ``mcprack-sync-cursor``
      - ``~/.cursor/skills``
    * - ``mcprack-sync-hermes``

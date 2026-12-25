@@ -90,7 +90,8 @@ Související projekty
        `-cursor <https://github.com/VitexSoftware/mcprack-sync-cursor>`_,
        `-vscode <https://github.com/VitexSoftware/mcprack-sync-vscode>`_,
        `-hermes <https://github.com/VitexSoftware/mcprack-sync-hermes>`_,
-       `-omp <https://github.com/VitexSoftware/mcprack-sync-omp>`_
+       `-omp <https://github.com/VitexSoftware/mcprack-sync-omp>`_,
+       `-codex <https://github.com/VitexSoftware/mcprack-sync-codex>`_
      - Udržují MCP konfiguraci klienta v souladu s mcprackem
    * - `mcprack-tui <https://github.com/VitexSoftware/mcprack-tui>`_
      - Terminálová aplikace pro správu instance mcprack
@@ -181,6 +182,7 @@ Obsah
    clients/sync-claude
    clients/sync-cursor
    clients/sync-vscode
+   clients/sync-codex
    clients/sync-hermes
    clients/sync-omp
    clients/mcprack-tui
