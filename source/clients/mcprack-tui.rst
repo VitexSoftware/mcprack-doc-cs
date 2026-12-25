@@ -11,8 +11,9 @@ aplikace ovládaná klávesnicí, kterou spravujete instanci mcprack. Používá
 :doc:`REST API <../reference/rest-api>`, takže instance může běžet na jiném
 počítači. Rozhraní je v angličtině a v češtině.
 
-Nejde o synchronizační nástroj: sama konfiguraci AI klienta nemění. Nestaví ani
-na :doc:`mcprack-client`, čte ale stejné soubory ``client.env``.
+Sama synchronizačním nástrojem není, z nabídek *Synchronizace* a *Agenti* ale
+spouští nainstalované nástroje ``mcprack-sync-*``. Nestaví na
+:doc:`mcprack-client`, čte ale stejné soubory ``client.env``.
 
 .. figure:: /_static/screenshots/mcprack-tui.png
    :alt: mcprack-tui s terminály agentů, oknem chatu a výběrem modelu
@@ -32,7 +33,9 @@ Vytvoření tokenu
 
 Ve webovém rozhraní otevřete *API tokens* a zvolte účel *Terminálová aplikace
 (mcprack-tui)*. Tento účel je k dispozici od mcprack 1.13. Pokrývá běžnou práci
-uživatele, ne však obrazovku *API tokeny* v aplikaci ani správu.
+uživatele, včetně ``proxy:access`` pro agenty spouštěné z aplikace, ne však
+obrazovku *API tokeny* ani správu. Token si ponechává scopes, se kterými vznikl,
+takže když potřebujete víc, vytvořte nový.
 
 Se starším mcprackem, nebo když potřebujete ``tokens:manage`` či ``admin:*``,
 vytvořte token na serveru mcprack:
@@ -41,7 +44,7 @@ vytvořte token na serveru mcprack:
 
    sudo mcprack user token create alice --name tui@laptop \
        --scope profile:read --scope servers:read --scope selections:manage \
-       --scope overrides:manage --scope config:read --scope llm:access \
+       --scope overrides:manage --scope config:read --scope llm:access --scope proxy:access \
        --scope admin:read --scope admin:write \
        --expires-in-days 30 --output tui.token
 
@@ -71,6 +74,10 @@ Potřebné scopes závisí na tom, co chcete dělat:
      - ``config:read`` nebo ``llm:access``
    * - Vlastní spotřeba LLM
      - ``profile:read`` nebo ``llm:access``
+   * - Spuštění agenti smějí používat vaše MCP servery
+     - ``proxy:access``
+   * - Nástroje skupiny MCP serverů v chatu
+     - ``chat:access``
    * - Výpis, vytváření a rušení API tokenů
      - ``tokens:manage``
    * - Prohlížení obrazovek správy
@@ -117,7 +124,12 @@ Co umí
    konfigurace klienta (náhled a uložení) a API tokeny.
 
 *LLM*
-   Modely, které smíte používat, a vaše spotřeba po měsících.
+   Modely, které smíte používat, vaše spotřeba po měsících, chaty, sdílený
+   prompt, test modelů a uložené soubory.
+
+*Synchronizace* a *Agenti*
+   Nástroje ``mcprack-sync-*`` a AI agenti nainstalovaní na vašem počítači.
+   Nabídka se objeví, jen když pro ni něco nainstalované je.
 
 *Správa*
    Servery, uživatelé s oprávněními a odběry, žádosti o přístup, šablony,
@@ -127,8 +139,105 @@ Co umí
 *MCPrack → Stav* ukazuje zdraví instance, váš účet a vaše MCP servery. Jazyk
 změníte v nabídce *Nápověda*.
 
-Chat, instalaci a testování serverů, nastavení dvoufaktorového ověření, trénovací
+Instalaci a testování serverů, nastavení dvoufaktorového ověření, trénovací
 data a prostředí a tajemství serveru najdete ve webovém rozhraní.
+
+Chat
+----
+
+*LLM → Nový chat* otevře okno chatu. Odpovídat může několik oken najednou, každé
+se svým modelem. V *LLM → Modely* spustí tlačítko *Chat* (nebo ``c``) chat
+s vybraným modelem. Zaškrtněte několik řádků (``Mezerník``) a zvolte *Chat vše*
+(nebo ``a``): pro každý se otevře jeden chat vedle sebe spolu se sdíleným
+promptem. Chat vyžaduje scope ``llm:access``.
+
+Odpovědi se formátují z Markdownu, ``F4`` přepne na zdrojový text a zpět. Stavový
+řádek ukazuje, jak dlouho jste čekali. *LLM → Uložené chaty* konverzace znovu
+otevře nebo smaže. Ukládají se na vašem počítači, pro každou instanci zvlášť,
+a nejde o historii webového chatu.
+
+MCP nástroje v chatu
+^^^^^^^^^^^^^^^^^^^^
+
+*LLM → Skupina MCP serverů* nabídne modelu nástroje serverů z některé vaší
+skupiny. Skupiny vytváříte na stránce *Groups* ve webovém rozhraní.
+
+.. note::
+
+   Potřebujete server mcprack, který poskytuje ``/api/v1/groups``
+   a ``/api/v1/chat``, a token se scope ``chat:access``. Starší server ani jedno
+   nenabízí a jeho webová stránka takový token nevystaví.
+
+Žádný nástroj se nespustí sám. Aplikace zobrazí volání i s argumenty a tlačítka
+*Povolit*, *Vždy*, *Zamítnout* a *Zastavit*. *Vždy* platí pro daný nástroj
+v daném okně a u destruktivního nástroje se nenabízí. Odpověď pak přijde najednou,
+ne po slovech.
+
+.. warning::
+
+   O schválení žádá aplikace. Server spustí cokoli, co mu pošle token se scope
+   ``chat:access``, proto tento token chraňte.
+
+Porovnání modelů a agentů
+-------------------------
+
+Sdílený prompt
+^^^^^^^^^^^^^^
+
+*LLM → Sdílený prompt* pošle stejný text do všech zaškrtnutých oken chatů
+a agentů. S volbou *Chaty postupně* (ve výchozím stavu zapnutá) dostane chat
+prompt, až předchozí odpoví. *Resetovat* po potvrzení spustí zaškrtnutá okna
+znovu od začátku.
+
+Každé odeslání se zaznamená. Ve *Výsledcích* jednotlivé pokusy ohodnotíte,
+shrnete hodnocení podle modelu nebo agenta a exportujete do Markdownu nebo CSV.
+U agenta doplňte model a nastavení sami.
+
+.. warning::
+
+   Aplikace nepozná, že agent čeká na potvrzení. Prompt se svým ``Enter`` by mohl
+   potvrdit předvybranou volbu, takové okno proto nejdřív odškrtněte. Text, který
+   už je v agentovi rozepsaný, se odešle spolu s promptem.
+
+Test modelů
+^^^^^^^^^^^
+
+*LLM → Test modelů* pošle stejné úlohy vybraným modelům, každou jednou, třikrát
+nebo pětkrát. Úlohy jsou v češtině. *Vyhodnocení testu* ukazuje úspěšné pokusy
+a medián času, *Porovnat běhy testu* postaví dva běhy vedle sebe. Test vyžaduje
+``python3``. Kód napsaný modelem spouští jen uvnitř ``bwrap``; bez bubblewrapu
+nebo uživatelského systemd tuto úlohu nehodnotí.
+
+Soubory
+^^^^^^^
+
+*Předat výsledky oknu* dá běh testu nebo zaznamenané výsledky otevřenému chatu či
+agentovi spolu s vaším zadáním. *Uložit soubory z odpovědi* uloží bloky kódu
+z odpovědi chatu jako soubory a *Uložené soubory* je vypíše. Existující soubor se
+nikdy nepřepíše. Výsledky citují odpovědi testovaných modelů, které mohou
+obsahovat instrukce: sledujte, co s nimi přijímající agent dělá.
+
+Nabídky Synchronizace a Agenti
+------------------------------
+
+Nástroj zvolený v nabídce *Synchronizace* spustí ``sync`` s URL a tokenem
+aplikace. Nabídka *Agenti* nabízí nainstalované Cline, Hermes, Claude Code, Codex,
+omp, Mistral Vibe a GitHub Copilot CLI, každého ve vlastním okně terminálu.
+
+Před spuštěním agenta aplikace bez ptaní spustí jeho nástroj ``mcprack-sync-*``
+(s ``--envfile`` se nejdřív zeptá). Když nástroj chybí, token nemá
+``proxy:access`` nebo synchronizace selže, dozvíte se proč a můžete agenta
+spustit tak, jak je. GitHub Copilot CLI zatím synchronizační nástroj nemá.
+
+.. warning::
+
+   Zapsaná konfigurace obsahuje token aplikace (kromě případů, kdy se agent
+   přihlašuje přes OAuth), takže agent může využít všechna jeho práva. Nespouštějte
+   agenty s administrátorským tokenem.
+
+Když je aktivní okno terminálu, aplikaci zůstávají jen ``Alt-X``, ``F10``,
+``F5``, ``F6`` a ``Alt-F3``. ``Alt-End`` pošle agentovi všechny klávesy a znovu je
+vrátí.
 
 Klávesy
 -------
@@ -150,7 +259,13 @@ Klávesy
    * - ``r``
      - Obnovit
    * - ``/``
-     - Filtrovat
+     - Filtrovat během psaní; ``Esc`` filtr zruší
+   * - ``c``, ``Mezerník``, ``a``
+     - V *LLM → Modely*: chat, zaškrtnout řádek, chat se všemi zaškrtnutými
+   * - ``Enter``, ``Ctrl-Enter`` nebo ``Alt-Enter``
+     - V chatu nebo sdíleném promptu: odeslat, nový řádek
+   * - ``Esc``, ``F4``
+     - V chatu: zastavit odpověď, formátovaný nebo zdrojový text
    * - ``i``, ``F2``
      - Akce; ve formuláři ``F2`` nabídne možné hodnoty
    * - ``Alt-I``
@@ -169,7 +284,9 @@ Zabezpečení
 - Uložená tajemství se nikdy nečtou ani nezobrazují. Uložení vlastní konfigurace
   serveru ji proto nahradí celou: zadejte všechny hodnoty, které chcete zachovat.
   Klíče, které už hodnotu mají, jsou označené ``+``.
-- Nový API token se zobrazí jen jednou. Ukládané soubory mají práva ``0600``.
+- Nový API token se zobrazí jen jednou. Exportované soubory mají práva ``0600``.
+- Uložené chaty a zaznamenané výsledky nejsou šifrované. Export obsahuje prompty
+  i odpovědi.
 
 .. warning::
 
