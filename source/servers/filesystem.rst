@@ -46,6 +46,18 @@ Nástroje
    nikdy na ``/``, a ponechte ``FS_READONLY=true``, pokud uživatelé opravdu
    nepotřebují zapisovat.
 
+Soubory z chatu (mcprack 1.14 a novější)
+----------------------------------------
+
+Doprovodný balíček nastaví ``FS_ROOT={MCPRACK_CHAT_FILES}`` a
+``FS_READONLY=false``, pokud správce ``FS_ROOT`` nenastavil sám. Každý uživatel
+tak pracuje jen se soubory svých webových chatů, jedna složka na chat. Model čte
+přílohy a soubory, které do složky chatu zapíše, se v chatu nabídnou ke stažení.
+
+- Kvóta uživatele takový zápis nezastaví, model na překročení jen upozorní.
+- Soubory mimo uložený chat se po ``CHAT_ARTIFACT_TTL_SECONDS`` smažou.
+- ``FS_ROOT`` a ``FS_READONLY`` smí nastavit jen správce, uživatel je nepřepíše.
+
 Registrace s kořenovým adresářem
 --------------------------------
 
