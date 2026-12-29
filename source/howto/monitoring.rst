@@ -28,6 +28,14 @@ uživatel nemá, se hlásí jako ``ok: null, error: "unconfigured"`` a neupozor�
 se na něj. Výsledky pocházejí z obnovování na pozadí, nikdy nevznikají během
 požadavku, takže první volání po restartu vrátí ``{"pending": true}``.
 
+Tatáž odpověď obsahuje seznam ``llm`` se všemi nastavenými LLM enginy: každý
+zapnutý backend, OpenRouter a doporučený LLM, pokud jde o jiný server (adresa na
+loopbacku se přeskakuje, znamená stroj klienta). Každý engine se ověřuje dotazem
+``GET <base_url>/models`` a hlásí se s ``ok``, ``models``, ``latency_ms`` a
+``error``, nikdy s klíčem. Šablona pro Zabbix je sama objeví a vyvolá trigger
+úrovně HIGH, když engine selže ve dvou hlášeních po sobě. Engine zastavený
+záměrně v mcprack vypněte.
+
 Balíček obsahuje šablonu pro Zabbix 7.4 v
 ``/usr/share/doc/mcprack/zabbix/template_mcprack.yaml``: **MCPrack by HTTP**
 (stav aplikace, discovery jednotlivých serverů se stavem, nástroji, latencí a
