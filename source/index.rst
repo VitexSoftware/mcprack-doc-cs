@@ -61,6 +61,9 @@ Hlavní funkce
   servery jako nástroji (viz :doc:`howto/web-chat`), nebo na bránu kompatibilní
   s OpenAI namiřte libovolného agenta pomocí osobního klíče (viz
   :doc:`howto/llm-gateway`).
+- **Terminálová aplikace**: :doc:`clients/mcprack-tui` ovládá instanci
+  z klávesnice, chatuje s modely a MCP nástroji, porovnává modely a spouští AI
+  agenty.
 - **Správa AI agentem**: volitelný katalogový server ``mcprack-management``
   zpřístupní samoobslužné i administrátorské operace v agregovaném endpointu
   uživatele, v mezích role účtu.

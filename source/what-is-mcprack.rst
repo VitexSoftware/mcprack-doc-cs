@@ -49,6 +49,26 @@ Kdo co používá
      - Instaluje balíček, nastavuje ``/etc/mcprack/env``, předřazuje reverzní
        proxy, dohlíží na službu
 
+Práce z terminálu
+-----------------
+
+:doc:`mcprack-tui <clients/mcprack-tui>` je aplikace ovládaná klávesnicí, která
+spravuje místní i vzdálenou instanci přes :doc:`REST API <reference/rest-api>`.
+Můžete v ní:
+
+- **používat instanci**: procházet katalog, odebírat servery, žádat o přístup,
+  konfigurovat servery a soukromé instance, spravovat dovednosti agentů a API
+  tokeny a uložit konfiguraci klienta;
+- **spravovat ji**: servery, uživatele a oprávnění, žádosti o přístup, šablony,
+  LLM modely, backendy a spotřebu a auditní záznam;
+- **chatovat s modely** v několika oknech, s dovednostmi agentů a s MCP nástroji
+  skupiny serverů nebo serverů běžících na vašem počítači, přičemž každé volání
+  nástroje schvalujete;
+- **porovnávat modely a agenty**: jeden prompt do mnoha oken, test modelů,
+  hodnocení a export;
+- **spouštět AI agenty**, třeba Claude Code, Codex nebo Cline, v oknech
+  terminálu s konfigurací z nainstalovaných synchronizačních nástrojů.
+
 Čím mcprack není
 ----------------
 

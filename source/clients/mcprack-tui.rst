@@ -151,8 +151,16 @@ s vybraným modelem. Zaškrtněte několik řádků (``Mezerník``) a zvolte *Ch
 (nebo ``a``): pro každý se otevře jeden chat vedle sebe spolu se sdíleným
 promptem. Chat vyžaduje scope ``llm:access``.
 
-Odpovědi se formátují z Markdownu, ``F4`` přepne na zdrojový text a zpět. Stavový
-řádek ukazuje, jak dlouho jste čekali. *LLM → Uložené chaty* konverzace znovu
+Odpovědi se formátují z Markdownu, ``F4`` přepne na zdrojový text a zpět. Jméno
+nad zprávou říká, kdy byla odeslána nebo přišla a jak dlouho jste čekali. Když
+server sdělí velikost kontextu modelu, ukazatel ve stavovém řádku zobrazuje, kolik
+z něj konverzace zabírá; ``~`` označuje odhad.
+
+Napsáním ``/jméno`` do zprávy vyvoláte dovednost agenta, kterou máte zapnutou,
+samotné ``/`` dovednosti vypíše. Vyvolaná dovednost u konverzace zůstává,
+nejvýše pět.
+
+*LLM → Uložené chaty* konverzace znovu
 otevře nebo smaže. Ukládají se na vašem počítači, pro každou instanci zvlášť,
 a nejde o historii webového chatu.
 
@@ -168,8 +176,13 @@ skupiny. Skupiny vytváříte na stránce *Groups* ve webovém rozhraní.
    a ``/api/v1/chat``, a token se scope ``chat:access``. Starší server ani jedno
    nenabízí a jeho webová stránka takový token nevystaví.
 
-Žádný nástroj se nespustí sám. Aplikace zobrazí volání i s argumenty a tlačítka
-*Povolit*, *Vždy*, *Zamítnout* a *Zastavit*. *Vždy* platí pro daný nástroj
+Volbou skupiny požádáte server, aby spustil její servery. Stavový řádek ukazuje
+průběh, například ``MCP 1/3``, a vypíše ty, které selhaly.
+
+Žádný nástroj se nespustí sám. Místo vstupu se objeví panel s voláním
+a argumenty, u destruktivního nástroje červený, s tlačítky *Povolit*, *Vždy*,
+*Zamítnout* a *Zastavit*. Výběr je na *Zamítnout* a stiskne ho jen ``Mezerník``,
+takže ``Enter`` napsaný do zprávy nic neschválí. *Vždy* platí pro daný nástroj
 v daném okně a u destruktivního nástroje se nenabízí. Odpověď pak přijde najednou,
 ne po slovech.
 
@@ -177,6 +190,25 @@ ne po slovech.
 
    O schválení žádá aplikace. Server spustí cokoli, co mu pošle token se scope
    ``chat:access``, proto tento token chraňte.
+
+Lokální MCP servery
+^^^^^^^^^^^^^^^^^^^
+
+*LLM → Lokální MCP servery* přidává, upravuje a testuje servery, které aplikace
+spouští na vašem počítači a komunikuje s nimi přes stdio. Pro chat je vyberete
+tlačítkem *Lokální*. Chat používá buď skupinu serveru, nebo lokální servery, ne
+obojí.
+
+V adresáři, argumentech i prostředí serveru fungují zástupné znaky ``{OUTPUT}``
+(složka pro soubory chatu), ``{MODEL}`` a ``{CHAT}``. Nainstalovaný
+``mcp-server-filesystem`` se nabízí bez nastavování. Nástroje se před spuštěním
+ptají; volba spouštění bez ptaní platí jen pro nástroje, které server neoznačuje
+jako destruktivní.
+
+.. warning::
+
+   Lokální server běží s vašimi právy, nejde o sandbox. Zapisující nástroj, který
+   není označený jako destruktivní, může přesto přepsat soubor.
 
 Porovnání modelů a agentů
 -------------------------
@@ -187,7 +219,9 @@ Sdílený prompt
 *LLM → Sdílený prompt* pošle stejný text do všech zaškrtnutých oken chatů
 a agentů. S volbou *Chaty postupně* (ve výchozím stavu zapnutá) dostane chat
 prompt, až předchozí odpoví. *Resetovat* po potvrzení spustí zaškrtnutá okna
-znovu od začátku.
+znovu od začátku. Pole *MCP* nastaví zaškrtnutým chatům lokální servery nebo
+skupinu. Je-li zapnuté ukládání výsledků (ve výchozím stavu ano), každá odpověď
+i s jejími soubory se uloží, jakmile chat skončí.
 
 Každé odeslání se zaznamená. Ve *Výsledcích* jednotlivé pokusy ohodnotíte,
 shrnete hodnocení podle modelu nebo agenta a exportujete do Markdownu nebo CSV.
