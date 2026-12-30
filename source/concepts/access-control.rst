@@ -27,6 +27,15 @@ serverů si přesto může prohlížet a o oprávnění požádat. Je to důlež
 účet z LDAP vzniká při prvním přihlášení komukoli, koho adresář ověří. Na
 ``false`` to nastavte jen v důvěryhodné síti, kde smí všichni používat všechno.
 
+Nové servery
+------------
+
+Server, který administrátor založí nebo nainstaluje (administrace, REST API,
+``mcprack server create``), mají rovnou povolený všichni v tu chvíli existující
+uživatelé, takže jde hned používat. Do odběrů si ho každý přidá sám. Omezit ho
+lze zákazem u konkrétního uživatele; aktualizace serveru oprávnění nemění.
+Účty založené později dostávají přístup jako dosud.
+
 Žádost o přístup
 ----------------
 

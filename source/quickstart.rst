@@ -52,6 +52,8 @@ musí si nastavit dvoufaktorové ověření (:doc:`security/two-factor`).
 1. Otevřete *MCP servers*, přepněte *Filesystem MCP Server* na *Subscribe* (uloží se okamžitě).
    Pokud vám administrátor přístup nepovolil, otevřete kartu serveru a požádejte
    o něj.
+   Pod názvem každého serveru je uvedeno, k čemu slouží; technický název se
+   zobrazí po najetí myší na název.
 2. Vraťte se na přehled. Ukazuje agregovanou URL a servery, které jsou přes ni
    dostupné.
 3. Vytvořte API token se scope ``proxy:access`` (uživatelské menu → API tokens).
