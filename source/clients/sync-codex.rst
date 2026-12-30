@@ -12,6 +12,23 @@ Agent Skills. Postaveno na :doc:`mcprack-client`. Samotný Codex (CLI, rozšíř
 pro IDE nebo desktopová aplikace ChatGPT) se instaluje zvlášť. LLM bránu
 mcpracku Codex nepoužije: vyžaduje Responses API, které brána nenabízí.
 
+Skupiny serverů
+---------------
+
+Do klienta se registrují jen skupiny serverů, které si vyberete, vždy jedna
+položka ``mcprack-<skupina>`` za skupinu. Skupiny založíte na
+``<mcprack>/groups``. Vyžaduje to ``mcprack-client`` 1.8.0 nebo novější
+a aktuální mcprack.
+
+.. code-block:: bash
+
+   mcprack-sync-codex sync                 # zeptá se na skupiny a nechá si je potvrdit
+   mcprack-sync-codex sync --group NAZEV   # bez dotazů; lze opakovat
+
+Volba se pamatuje. Bezobslužné spuštění použije jen ji a samo žádnou skupinu
+nepřidá; bez potvrzené volby nezmění nic. Po synchronizaci v terminálu vám
+nástroj nabídne hodinový uživatelský časovač systemd.
+
 Instalace a nastavení
 ---------------------
 

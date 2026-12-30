@@ -28,3 +28,20 @@ VS Code. Jiný cíl zadáte volbou ``--config CESTA``.
 
 Soubor s nastavením, ověřování dat ze serveru a návratové kódy popisuje
 :doc:`mcprack-client`.
+
+Skupiny serverů
+---------------
+
+Do klienta se registrují jen skupiny serverů, které si vyberete, vždy jedna
+položka ``mcprack-<skupina>`` za skupinu. Skupiny založíte na
+``<mcprack>/groups``. Vyžaduje to ``mcprack-client`` 1.8.0 nebo novější
+a aktuální mcprack.
+
+.. code-block:: bash
+
+   mcprack-sync-vscode sync                 # zeptá se na skupiny a nechá si je potvrdit
+   mcprack-sync-vscode sync --group NAZEV   # bez dotazů; lze opakovat
+
+Volba se pamatuje. Bezobslužné spuštění použije jen ji a samo žádnou skupinu
+nepřidá; bez potvrzené volby nezmění nic. Po synchronizaci v terminálu vám
+nástroj nabídne hodinový uživatelský časovač systemd.

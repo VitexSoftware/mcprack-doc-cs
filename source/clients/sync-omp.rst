@@ -10,6 +10,23 @@ mcprack-sync-omp
 konfigurace agenta `oh-my-pi <https://github.com/can1357/oh-my-pi>`_ (``omp``).
 Staví na :doc:`mcprack-client`. Samotný oh-my-pi se instaluje zvlášť.
 
+Skupiny serverů
+---------------
+
+Do klienta se registrují jen skupiny serverů, které si vyberete, vždy jedna
+položka ``mcprack-<skupina>`` za skupinu. Skupiny založíte na
+``<mcprack>/groups``. Vyžaduje to ``mcprack-client`` 1.8.0 nebo novější
+a aktuální mcprack.
+
+.. code-block:: bash
+
+   mcprack-sync-omp sync                 # zeptá se na skupiny a nechá si je potvrdit
+   mcprack-sync-omp sync --group NAZEV   # bez dotazů; lze opakovat
+
+Volba se pamatuje. Bezobslužné spuštění použije jen ji a samo žádnou skupinu
+nepřidá; bez potvrzené volby nezmění nic. Po synchronizaci v terminálu vám
+nástroj nabídne hodinový uživatelský časovač systemd.
+
 Instalace a nastavení
 ---------------------
 
