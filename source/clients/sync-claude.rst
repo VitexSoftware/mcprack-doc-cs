@@ -64,3 +64,9 @@ Automatické aktualizace
    systemctl --user enable --now mcprack-sync-claude.timer
 
 Časovač se spustí dvě minuty po startu systému a pak každou hodinu.
+
+Windows
+-------
+
+Na Windows viz oddíl *Windows* v :doc:`mcprack-client`.
+Konfigurace: ``%APPDATA%\Claude\claude_desktop_config.json``, ``%LOCALAPPDATA%\Packages\Claude_*\LocalCache\Roaming\Claude\claude_desktop_config.json``, ``%USERPROFILE%\.claude.json``

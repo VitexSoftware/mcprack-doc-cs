@@ -48,3 +48,9 @@ a aktuální mcprack.
 Volba se pamatuje. Bezobslužné spuštění použije jen ji a samo žádnou skupinu
 nepřidá; bez potvrzené volby nezmění nic. Po synchronizaci v terminálu vám
 nástroj nabídne hodinový uživatelský časovač systemd.
+
+Windows
+-------
+
+Na Windows viz oddíl *Windows* v :doc:`mcprack-client`.
+Konfigurace: ``%USERPROFILE%\.cursor\mcp.json``

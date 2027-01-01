@@ -79,3 +79,9 @@ Automatické aktualizace
 .. code-block:: bash
 
    systemctl --user enable --now mcprack-sync-codex.timer
+
+Windows
+-------
+
+Na Windows viz oddíl *Windows* v :doc:`mcprack-client`.
+Konfigurace: ``%USERPROFILE%\.codex\config.toml``, ``%CODEX_HOME%``

@@ -131,3 +131,9 @@ Bez synchronizačního nástroje
 
    cline mcp add mcprack '<vaše agregovaná URL>' --transport streamableHttp --yes
    cline auth -p openai-compatible -b http://10.11.182.105:8080/v1 -m /var/lib/llm/Qwen3.5-9B-Q6_K.gguf -k none
+
+Windows
+-------
+
+Na Windows viz oddíl *Windows* v :doc:`mcprack-client`.
+Konfigurace: ``%USERPROFILE%\.cline\data\settings\``

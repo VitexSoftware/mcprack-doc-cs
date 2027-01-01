@@ -82,3 +82,9 @@ Automatické aktualizace
 .. code-block:: bash
 
    systemctl --user enable --now mcprack-sync-omp.timer
+
+Windows
+-------
+
+Na Windows viz oddíl *Windows* v :doc:`mcprack-client`.
+Konfigurace: ``%USERPROFILE%\.omp\agent\mcp.json``

@@ -80,3 +80,9 @@ Automatické aktualizace
 .. code-block:: bash
 
    systemctl --user enable --now mcprack-sync-hermes.timer
+
+Windows
+-------
+
+Na Windows viz oddíl *Windows* v :doc:`mcprack-client`.
+Konfigurace: ``%LOCALAPPDATA%\hermes\``, ``%HERMES_HOME%``

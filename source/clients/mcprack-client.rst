@@ -101,3 +101,28 @@ Návratové kódy
      - Chybí nastavení
    * - 3
      - Odpověď neprošla ověřením; nic se nezapsalo
+
+Windows
+-------
+
+Nástroje ``mcprack-sync-*`` se na Windows instalují z PyPI pomocí ``uv``. Nejdřív v PowerShellu:
+
+.. code-block:: powershell
+
+   winget install --id astral-sh.uv -e
+
+Potom v novém okně PowerShellu, kde už je ``uv`` v ``PATH``:
+
+.. code-block:: powershell
+
+   uv tool install mcprack-sync-claude
+   uvx mcprack-sync-claude configure --url https://mcprack.example.com
+   uvx mcprack-sync-claude sync
+
+``configure`` se zeptá na osobní API token. ``sync`` spuštěný v terminálu nabídne hodinovou naplánovanou úlohu; odeberete ji takto:
+
+.. code-block:: powershell
+
+   schtasks /Delete /TN mcprack-sync-claude /F
+
+Nastavení nástroje je v ``%USERPROFILE%\.config\mcprack\client.env``. Soubory chrání oprávnění uživatelského profilu.
