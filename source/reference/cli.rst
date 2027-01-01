@@ -66,6 +66,10 @@ Uživatelé
        procesy)
    * - ``user passwd``
      - Nastavit nové lokální heslo
+   * - ``user starter-group USER`` / ``--all``
+     - Přidat stávajícím účtům skupinu **MCPRack** se serverem
+       ``mcprack-management`` (nové účty ji dostanou samy; výslovný zákaz
+       zůstává)
    * - ``user revoke-tokens USER``
      - Zneplatnit proxy URL, API tokeny a tokeny OAuth; zastavit procesy
    * - ``user mfa-status USER`` / ``mfa-reset USER``

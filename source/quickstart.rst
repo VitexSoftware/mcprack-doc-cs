@@ -75,10 +75,13 @@ Přesné příkazy pro vaše servery najdete na stránce *Konfigurace klienta* p
 
    Přehled: agregovaná URL a vaše servery
 
-Chcete-li, aby mcprack mohl spravovat AI agent, zapněte OAuth a přidejte položku
-``mcprack-management`` zobrazenou na stránce přehledu. Agent pak může přes
-ověřovaný řídicí endpoint přihlašovat odběry serverů a udržovat vaši osobní
-konfiguraci. Viz :doc:`howto/manage-with-ai-agent`.
+Chcete-li, aby mcprack mohl spravovat AI agent, zapněte OAuth. Každý nový účet
+pak má skupinu serverů **MCPRack** se serverem ``mcprack-management``: agenta
+připojte na URL skupiny zobrazenou na stránce *Skupiny serverů*. Agent pak může
+přihlašovat odběry serverů a udržovat vaše skupiny i osobní konfiguraci.
+Účtům založeným dříve přidá správce stejnou skupinu příkazem
+``sudo mcprack user starter-group --all``. Viz
+:doc:`howto/manage-with-ai-agent`.
 
 4. Ověření
 ----------

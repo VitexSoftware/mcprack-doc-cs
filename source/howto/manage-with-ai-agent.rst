@@ -35,10 +35,17 @@ Přímá adresa řídicího koncového bodu je:
    https://mcprack.example.com/mcp/management
 
 Při zapnutí OAuth se v katalogu zobrazí vestavěná položka
-``mcprack-management``. Správce musí uživateli udělit oprávnění a uživatel musí
-položku vybrat jako ostatní servery. Až potom se její nástroje připojí do
-agregované konfigurace. Samostatná položka se již automaticky nepřidává do každé
+``mcprack-management``. Nové účty ji mají připravenou k použití (viz níže);
+ostatním musí v přísném režimu správce udělit oprávnění a uživatel ji musí
+vybrat jako ostatní servery. Samostatná položka se nepřidává do každé
 vygenerované konfigurace.
+
+Každý nový účet včetně správců má tento server odebíraný a dostane soukromou
+skupinu **MCPRack**, která ho obsahuje: agenta připojte na URL skupiny ze
+stránky *Skupiny serverů*. Server, jehož odběr agent přihlásí, se na této URL
+objeví, až ho agent také přidá do skupiny. Účtům založeným dříve skupinu přidá
+``sudo mcprack user starter-group --all``; účet, kterému je server výslovně
+zakázán, se přeskočí.
 
 Požadované rozsahy
 ------------------
