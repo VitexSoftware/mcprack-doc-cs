@@ -52,7 +52,12 @@ Soubory z chatu (mcprack 1.14 a novější)
 Doprovodný balíček nastaví ``FS_ROOT={MCPRACK_CHAT_FILES}`` a
 ``FS_READONLY=false``, pokud správce ``FS_ROOT`` nenastavil sám. Každý uživatel
 tak pracuje jen se soubory svých webových chatů, jedna složka na chat. Model čte
-přílohy a soubory, které do složky chatu zapíše, se v chatu nabídnou ke stažení.
+přílohy a soubory, které do složky chatu zapíše, se v chatu nabídnou ke stažení; zvukové soubory tam lze i přehrát.
+
+Volání nástroje kteréhokoli serveru s ``{MCPRACK_CHAT_FILES}`` může zapsat i
+mimo složky chatů, třeba generátor hudby, který toto makro používá jako
+výstupní složku. Takové nové soubory se přidají do aktuálního chatu (mcprack
+1.15 a novější), takže je uložený chat uchová.
 
 - Kvóta uživatele takový zápis nezastaví, model na překročení jen upozorní.
 - Soubory mimo uložený chat se po ``CHAT_ARTIFACT_TTL_SECONDS`` smažou.
