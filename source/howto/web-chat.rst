@@ -39,6 +39,18 @@ Servery a skupiny
 - Každá skupina je také samostatný MCP endpoint pro jiné agenty:
   ``/proxy/mcp/aggregate/p/<id skupiny>`` (viz :doc:`connect-other-clients`).
 
+Vyzkoušení serveru z jeho stránky
+---------------------------------
+
+- Stránka serveru vypisuje skupiny serverů, které ho obsahují (pokud server
+  neodebíráte, jsou označené *Neaktivní*), a tlačítkem **Vytvořit skupinu** z
+  něj založíte novou soukromou skupinu.
+- Je-li k dispozici lokální LLM a server odebíráte, **Nový testovací chat**
+  otevře chat s tímto modelem a jen s tímto serverem a pošle diagnostický
+  prompt. Volání nástroje schvalte jako obvykle.
+- Pod konečnou odpovědí chat sám napíše **Ověřeno**, pokud některý nástroj
+  serveru opravdu vrátil výsledek, jinak **Neověřeno**, ať model tvrdí cokoli.
+
 Kontext, cena a příkazy
 -----------------------
 
