@@ -443,3 +443,19 @@ i bez gateway (pak s cenou ``CHAT_PRICE_*``).
 
 Správa ceníku přes REST API: ``GET``/``POST /api/v1/admin/llm/models``,
 ``PUT``/``PATCH``/``DELETE /api/v1/admin/llm/models/<alias>``.
+
+Účtování generování obrázků a videí
+-----------------------------------
+
+Nastavíte-li u serveru **Cenu za sekundu GPU (USD)** (Správa → Servery →
+úprava, nebo ``price_gpu_second`` přes ``PUT /api/v1/admin/servers/<id>``),
+účtuje se generování podle doby běhu úlohy. Dobu musí server hlásit ve
+výsledku nástroje, jako to dělá ``mcp-server-invokeai``; ostatní servery
+zůstávají zdarma. Položky najdete ve stejných přehledech jako spotřebu LLM,
+čas je ve sloupci ``gpu_seconds``.
+
+Každá úloha se účtuje jednou, cenou platnou při zařazení do fronty. Neúspěšné
+a zrušené úlohy se neúčtují. Úlohy, jejichž výsledek si nikdo nevyzvedl,
+doúčtuje ``mcprack billing settle`` (jednotka
+``mcprack.billing-settle.timer``). Kdo si v soukromé instanci nasměruje server
+na vlastní InvokeAI, platí i tam.
